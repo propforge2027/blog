@@ -1,5 +1,6 @@
 nav.writing: 文章
 nav.notes: 碎念
+nav.albums: 相册
 nav.about: 关于我
 back: ← 返回
 status: 现在：在重写这个站点
@@ -30,3 +31,10 @@ rel.months: "更新于 {n} 个月前"
 footer.copy: © 2026 胜屿 · 用 Hugo 搭的 · 没有广告，也没有统计
 footer.about: 关于我
 footer.home: ← 回到首页
+albums.title: 相册
+albums.articlePhotos: 文章的照片
+albums.articlePhotosDesc: 文章里用到的图片，自动汇总在这里。
+albums.back: ← 全部相册
+albums.unit: 张
+albums.unitAlbums: 本
+albums.empty: 还没有相册。

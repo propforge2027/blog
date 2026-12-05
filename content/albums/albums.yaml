@@ -1,0 +1,16 @@
+# 相册数据
+#
+# 用法：
+# 1. 把照片放进 static/img/（可以和文章共用同一张图）
+# 2. 在 albums 下面新增一项：
+#    - id: river
+#      title: 沿江
+#      description: "可选的一句话说明"
+#      photos:
+#        - src: /img/river-1.jpg
+#          date: "2026-11-30"
+#          caption: "可选的照片说明"
+# 3. id 只用英文、数字和连字符，它同时是分享链接的锚点
+# 4. date 必填，格式 YYYY-MM-DD，用于时间线排序
+# 5. 文章里用 figure 引用的图片会自动汇总成「文章的照片」相册，不用在这里重复登记
+albums: []

@@ -1,0 +1,120 @@
+{{ define "main" }}
+{{ $auto := slice }}
+{{ $seen := slice }}
+{{ range where site.RegularPages.ByDate.Reverse "Section" "posts" }}
+  {{ $postTitle := .Title }}
+  {{ $postDate := .Date.Format "2006-01-02T15:04:05-07:00" }}
+  {{ $raw := .RawContent }}
+  {{ range findRE `\{\{<\s*figure\s+[^}]*>\}\}` $raw }}
+    {{ $src := replaceRE `^.*?src="([^"]+)".*$` "$1" . }}
+    {{ if and (hasPrefix $src "/") (not (in $seen $src)) }}
+      {{ $seen = $seen | append $src }}
+      {{ $auto = $auto | append (dict "src" $src "date" $postDate "caption" $postTitle) }}
+    {{ end }}
+  {{ end }}
+  {{ range findRE `!\[[^\]]*\]\([^)]+\)` $raw }}
+    {{ $src := replaceRE `^.*\]\(([^)]+)\).*$` "$1" . }}
+    {{ if and (hasPrefix $src "/") (not (in $seen $src)) }}
+      {{ $seen = $seen | append $src }}
+      {{ $auto = $auto | append (dict "src" $src "date" $postDate "caption" $postTitle) }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ $auto = sort $auto "date" "desc" }}
+
+{{ $albums := slice }}
+{{ if gt (len $auto) 0 }}
+  {{ $albums = $albums | append (dict
+    "id" "article-photos"
+    "title" "文章的照片"
+    "i18n" "albums.articlePhotos"
+    "description" "文章里用到的图片，自动汇总在这里。"
+    "i18nDesc" "albums.articlePhotosDesc"
+    "photos" $auto) }}
+{{ end }}
+
+{{ $data := dict }}
+{{ with os.ReadFile "content/albums/albums.yaml" }}
+  {{ $data = . | transform.Unmarshal }}
+{{ end }}
+{{ with $data.albums }}
+  {{ range . }}
+    {{ $albums = $albums | append (dict
+      "id" .id
+      "title" .title
+      "i18n" ""
+      "description" (.description | default "")
+      "i18nDesc" ""
+      "photos" (sort (.photos | default slice) "date" "desc")) }}
+  {{ end }}
+{{ end }}
+
+<main class="post-wrap" id="albums">
+  <a class="back" href="{{ site.Home.RelPermalink }}" data-i18n="back">← 返回</a>
+
+  <header class="post-head">
+    <h1 data-i18n="albums.title">相册</h1>
+    <div class="post-meta">
+      <span>{{ len $albums }} <span data-i18n="albums.unitAlbums">本</span></span>
+    </div>
+  </header>
+
+  <div id="album-overview">
+    {{ if eq (len $albums) 0 }}
+      <p class="album-empty" data-i18n="albums.empty">还没有相册。</p>
+    {{ else }}
+    <div class="albums-grid">
+      {{ range $albums }}
+        {{ $cover := "" }}
+        {{ with index .photos 0 }}{{ $cover = .src }}{{ end }}
+        <button type="button" class="album-card" data-album-card="{{ .id }}">
+          <span class="album-cover">
+            {{ with $cover }}<img src="{{ strings.TrimPrefix "/" . | relURL }}" alt="" loading="lazy">{{ end }}
+          </span>
+          <span class="album-info">
+            <span class="album-name"{{ with .i18n }} data-i18n="{{ . }}"{{ end }}>{{ .title }}</span>
+            <span class="album-meta">{{ len .photos }} <span data-i18n="albums.unit">张</span></span>
+          </span>
+        </button>
+      {{ end }}
+    </div>
+    {{ end }}
+  </div>
+
+  {{ range $albums }}
+  <section class="album-panel" data-album-panel="{{ .id }}" hidden>
+    <a class="back" href="{{ "albums/" | relURL }}" data-album-back data-i18n="albums.back">← 全部相册</a>
+
+    <header class="album-head">
+      <h2{{ with .i18n }} data-i18n="{{ . }}"{{ end }}>{{ .title }}</h2>
+      <span class="album-meta">{{ len .photos }} <span data-i18n="albums.unit">张</span></span>
+    </header>
+
+    {{ if or .description .i18nDesc }}
+    <p class="album-desc"{{ with .i18nDesc }} data-i18n="{{ . }}"{{ end }}>{{ .description }}</p>
+    {{ end }}
+
+    {{ $prevMonth := "" }}
+    {{ range .photos }}
+      {{ $month := "更早" }}
+      {{ if .date }}{{ $month = (time.AsTime .date).Format "2006 · 01" }}{{ end }}
+      {{ if ne $month $prevMonth }}
+        {{ if ne $prevMonth "" }}</ul>{{ end }}
+        <h2 class="month">{{ $month }}</h2>
+        <ul class="gallery">
+        {{ $prevMonth = $month }}
+      {{ end }}
+      <li>
+        <button type="button" class="shot" data-photo
+          data-full="{{ strings.TrimPrefix "/" .src | relURL }}"
+          data-caption="{{ .caption | default "" }}"
+          data-date="{{ if .date }}{{ (time.AsTime .date).Format "01.02" }}{{ end }}">
+          <img src="{{ strings.TrimPrefix "/" .src | relURL }}" alt="{{ .caption | default "" }}" loading="lazy">
+        </button>
+      </li>
+    {{ end }}
+    {{ if ne $prevMonth "" }}</ul>{{ end }}
+  </section>
+  {{ end }}
+</main>
+{{ end }}

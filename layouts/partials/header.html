@@ -4,6 +4,7 @@
     <nav class="nav">
       <a href="{{ "posts/" | relURL }}"{{ if or .IsHome (eq .Section "posts") }} class="active"{{ end }} data-i18n="nav.writing">文章</a>
       <a href="{{ "notes/" | relURL }}"{{ if eq .Section "notes" }} class="active"{{ end }} data-i18n="nav.notes">碎念</a>
+      <a href="{{ "albums/" | relURL }}"{{ if eq .Section "albums" }} class="active"{{ end }} data-i18n="nav.albums">相册</a>
       <a href="{{ "about/" | relURL }}"{{ if and .IsPage (eq .Section "") }} class="active"{{ end }} data-i18n="nav.about">关于我</a>
     </nav>
     <div class="top-right">

@@ -9,6 +9,7 @@ window.I18N = {{ dict "zh" hugo.Data.i18n.zh "en" hugo.Data.i18n.en | jsonify | 
 <script src="{{ "js/turbo.min.js" | relURL }}" defer></script>
 <script src="{{ "js/i18n.js" | relURL }}" defer></script>
 <script src="{{ "js/site.js" | relURL }}" defer></script>
+{{ if eq .Section "albums" }}<script src="{{ "js/gallery.js" | relURL }}" defer></script>{{ end }}
 <script src="{{ "js/stats.js" | relURL }}" defer></script>
 <script src="{{ "js/music.js" | relURL }}" defer></script>
 <script src="{{ "js/comments.js" | relURL }}" defer></script>

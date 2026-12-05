@@ -19,8 +19,11 @@
       {{ $prev = $m }}
     {{ end }}
     <li>
-      <time>{{ $d.Format "01.02" }}</time>
-      <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
+      <time>{{ $d.Format "01.02" }}{{ with .time }} {{ . }}{{ end }}</time>
+      <div class="note-body">
+        <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
+        {{ with .place }}<span class="note-place"><span class="pin">◎</span>{{ . }}</span>{{ end }}
+      </div>
     </li>
   {{ end }}
   {{ if ne $prev "" }}</ul>{{ end }}
