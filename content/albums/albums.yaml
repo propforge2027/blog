@@ -18,6 +18,8 @@ albums:
     title: "测试"
     description: "这是一个测试相册"
     photos:
+      - src: "/img/albums/test/20261206-061216-0a0d.png"
+        date: "2026-12-06"
       - src: "/img/albums/test/20261206-060957-629a.png"
         date: "2026-12-06"
       - src: "/img/albums/test/20261206-060959-1b42.png"
