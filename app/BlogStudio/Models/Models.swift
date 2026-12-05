@@ -31,6 +31,29 @@ struct NoteItem: Identifiable, Hashable {
     var lineRange: Range<Int>?
 }
 
+struct AlbumPhoto: Identifiable, Hashable {
+    var src: String
+    var date: String
+    var caption: String
+
+    var id: String { "\(src)|\(date)" }
+}
+
+struct Album: Identifiable, Hashable {
+    var id: String
+    var title: String
+    var description: String
+    var photos: [AlbumPhoto]
+    /// 「文章的照片」由文章内容自动汇总，只读
+    var isReadOnly = false
+}
+
+/// 上传照片时携带的原始字节，不做任何压缩或转码。
+struct PhotoUpload {
+    let data: Data
+    let fileExtension: String
+}
+
 struct NowInfo: Codable, Equatable {
     var updated = ""
     var listening = ""

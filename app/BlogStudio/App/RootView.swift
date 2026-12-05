@@ -15,13 +15,17 @@ struct RootView: View {
                 .tabItem { Label("碎念", systemImage: "text.bubble") }
                 .tag(1)
 
+            AlbumsView()
+                .tabItem { Label("相册", systemImage: "photo.on.rectangle.angled") }
+                .tag(2)
+
             NowView()
                 .tabItem { Label("Now", systemImage: "hourglass") }
-                .tag(2)
+                .tag(3)
 
             SettingsView()
                 .tabItem { Label("设置", systemImage: "gearshape") }
-                .tag(3)
+                .tag(4)
         }
         .tint(Color.accent)
         .task {
@@ -30,7 +34,7 @@ struct RootView: View {
             if store.isConfigured {
                 await store.refreshAll()
             } else {
-                selection = 3
+                selection = 4
             }
         }
     }

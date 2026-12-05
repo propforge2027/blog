@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
+import UIKit
 
 struct PostEditorView: View {
     @EnvironmentObject private var store: BlogStore
@@ -8,13 +9,16 @@ struct PostEditorView: View {
     @Environment(\.colorScheme) private var scheme
 
     @State private var draft: PostDraft
+    @State private var bodySelection = NSRange(location: 0, length: 0)
     @State private var showPreview = false
     @State private var showPublishConfirm = false
     @State private var photoItem: PhotosPickerItem?
     @State private var didPublish = false
+    @State private var showAlbumPicker = false
 
     init(draft: PostDraft) {
         _draft = State(initialValue: draft)
+        _bodySelection = State(initialValue: NSRange(location: (draft.body as NSString).length, length: 0))
     }
 
     var body: some View {
@@ -56,7 +60,7 @@ struct PostEditorView: View {
                         .lineLimit(2...4)
                     TextField("标签，用逗号分隔", text: $draft.tags)
                     if !store.tracks.isEmpty {
-                        Picker("背景音乐", selection: $draft.music) {
+                        Picker("文章音乐", selection: $draft.music) {
                             Text("无").tag("")
                             ForEach(store.tracks) { track in
                                 Text(track.title).tag(track.id)
@@ -66,17 +70,24 @@ struct PostEditorView: View {
                 }
 
                 Section {
-                    TextEditor(text: $draft.body)
-                        .font(.system(.body, design: .monospaced))
-                        .frame(minHeight: 320)
-                        .scrollContentBackground(.hidden)
+                    MarkdownTextEditor(
+                        text: $draft.body,
+                        selection: $bodySelection,
+                        textColor: Theme.text(scheme)
+                    )
+                    .frame(minHeight: 320)
                     PhotosPicker(selection: $photoItem, matching: .images) {
                         Label("从相册插入图片", systemImage: "photo.on.rectangle")
+                    }
+                    Button {
+                        showAlbumPicker = true
+                    } label: {
+                        Label("从相册插入", systemImage: "rectangle.stack")
                     }
                 } header: {
                     Text("正文 · \(draft.wordCount) 字")
                 } footer: {
-                    Text("图片按原图上传到 static/img/，不压缩、不转码，并在正文末尾插入 figure 短代码。")
+                    Text("本机照片按原图上传到 static/img/，不压缩、不转码；也可以直接从「相册」里已上传的照片插入。插入的 figure 短代码会追加到正文末尾。")
                 }
 
                 Section {
@@ -117,10 +128,6 @@ struct PostEditorView: View {
                         Image(systemName: "eye")
                     }
                 }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("完成") { UIApplication.endEditing() }
-                }
             }
             .sheet(isPresented: $showPreview) {
                 PreviewSheet(
@@ -131,6 +138,11 @@ struct PostEditorView: View {
                         branch: store.settings.branch
                     )
                 )
+            }
+            .sheet(isPresented: $showAlbumPicker) {
+                AlbumPhotoPickerView { photo in
+                    insertAlbumPhoto(photo)
+                }
             }
             .confirmationDialog(
                 draft.isNew ? "确认发布？" : "确认提交修改？",
@@ -152,6 +164,11 @@ struct PostEditorView: View {
             .onChange(of: photoItem) { _, item in
                 handlePhoto(item)
             }
+            .task {
+                if store.isConfigured {
+                    await store.loadTracks()
+                }
+            }
             .onDisappear {
                 guard !didPublish, draft.isNew else { return }
                 let hasTitle = !draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -170,15 +187,30 @@ struct PostEditorView: View {
         }
     }
 
+    private func insertAlbumPhoto(_ photo: AlbumPhoto) {
+        insertFigure(src: photo.src, caption: photo.caption)
+    }
+
+    private func insertFigure(src: String, caption: String) {
+        let safeCaption = caption.replacingOccurrences(of: "\"", with: "'")
+        let snippet = "\n\n{{< figure src=\"\(src)\" alt=\"\" caption=\"\(safeCaption)\" >}}\n"
+        let current = draft.body as NSString
+        let location = min(max(0, bodySelection.location), current.length)
+        draft.body = current.replacingCharacters(
+            in: NSRange(location: location, length: 0),
+            with: snippet
+        )
+        bodySelection = NSRange(location: location + (snippet as NSString).length, length: 0)
+    }
+
     @MainActor
-    private func handlePhoto(_ item: PhotosPickerItem?) {
-        guard let item else { return }
+    private func handlePhoto(_ item: PhotosPickerItem?) {        guard let item else { return }
         Task {
             defer { photoItem = nil }
             guard let data = try? await item.loadTransferable(type: Data.self) else { return }
             let ext = photoExtension(for: item, data: data)
             if let path = await store.uploadImage(data, fileExtension: ext) {
-                draft.body += "\n\n{{< figure src=\"\(path)\" alt=\"\" caption=\"\" >}}\n"
+                insertFigure(src: path, caption: "")
             }
         }
     }
@@ -192,5 +224,199 @@ struct PostEditorView: View {
         if data.starts(with: [0xFF, 0xD8, 0xFF]) { return "jpg" }
         if data.starts(with: [0x89, 0x50, 0x4E, 0x47]) { return "png" }
         return "jpg"
+    }
+}
+
+private struct AlbumPhotoPickerView: View {
+    @EnvironmentObject private var store: BlogStore
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+
+    let onPick: (AlbumPhoto) -> Void
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if store.allAlbums.isEmpty {
+                    EmptyStateView(
+                        icon: "rectangle.stack",
+                        title: "还没有可用的相册",
+                        subtitle: "先在「相册」里新建相册并上传照片，再回来插入。"
+                    )
+                } else {
+                    List(store.allAlbums) { album in
+                        NavigationLink {
+                            AlbumPhotoGrid(album: album) { photo in
+                                onPick(photo)
+                                dismiss()
+                            }
+                        } label: {
+                            HStack(spacing: 12) {
+                                AsyncImage(url: coverURL(album)) { phase in
+                                    if let image = phase.image {
+                                        image.resizable().scaledToFill()
+                                    } else {
+                                        Rectangle().fill(Theme.surface(scheme))
+                                    }
+                                }
+                                .frame(width: 44, height: 44)
+                                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(album.title)
+                                        .font(.system(.subheadline, design: .serif))
+                                        .foregroundStyle(Theme.text(scheme))
+                                    Text("\(album.photos.count) 张")
+                                        .font(.system(size: 10.5, design: .monospaced))
+                                        .foregroundStyle(Theme.secondary(scheme))
+                                }
+                            }
+                            .padding(.vertical, 3)
+                        }
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.background(scheme))
+            .navigationTitle("从相册插入")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+            }
+            .task {
+                if !store.albumsLoaded {
+                    await store.refreshAlbums()
+                }
+            }
+        }
+    }
+
+    private func coverURL(_ album: Album) -> URL? {
+        guard let photo = album.photos.max(by: { $0.date < $1.date }) else { return nil }
+        return store.imageURL(for: photo.src)
+    }
+}
+
+private struct AlbumPhotoGrid: View {
+    @EnvironmentObject private var store: BlogStore
+    @Environment(\.colorScheme) private var scheme
+
+    let album: Album
+    let onPick: (AlbumPhoto) -> Void
+
+    private var photos: [AlbumPhoto] {
+        album.photos.sorted { $0.date > $1.date }
+    }
+
+    var body: some View {
+        ScrollView {
+            if photos.isEmpty {
+                Text("这本相册还没有照片")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.secondary(scheme))
+                    .padding(.top, 40)
+            } else {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 96), spacing: 6)],
+                    spacing: 6
+                ) {
+                    ForEach(photos) { photo in
+                        Button {
+                            onPick(photo)
+                        } label: {
+                            Rectangle()
+                                .fill(Theme.surface(scheme))
+                                .overlay {
+                                    AsyncImage(url: store.imageURL(for: photo.src)) { phase in
+                                        if let image = phase.image {
+                                            image.resizable().scaledToFill()
+                                        }
+                                    }
+                                    .clipped()
+                                }
+                                .aspectRatio(1, contentMode: .fit)
+                                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(16)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.background(scheme))
+        .navigationTitle(album.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// 带光标位置的 Markdown 编辑器，用于把图片插入到光标处。
+private struct MarkdownTextEditor: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var selection: NSRange
+    let textColor: Color
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.delegate = context.coordinator
+        view.backgroundColor = .clear
+        view.font = UIFont.monospacedSystemFont(
+            ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize,
+            weight: .regular
+        )
+        view.adjustsFontForContentSizeCategory = true
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.autocorrectionType = .no
+        view.autocapitalizationType = .none
+        view.textColor = UIColor(textColor)
+        view.text = text
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        view.textColor = UIColor(textColor)
+        if view.text != text {
+            view.text = text
+        }
+        if context.coordinator.lastSelection != selection {
+            let length = (view.text as NSString).length
+            let location = min(max(0, selection.location), length)
+            let maxLength = max(0, length - location)
+            view.selectedRange = NSRange(
+                location: location,
+                length: min(max(0, selection.length), maxLength)
+            )
+            context.coordinator.lastSelection = selection
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(self)
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var parent: MarkdownTextEditor
+        var lastSelection = NSRange(location: NSNotFound, length: 0)
+
+        init(_ parent: MarkdownTextEditor) {
+            self.parent = parent
+        }
+
+        func textViewDidChange(_ textView: UITextView) {
+            parent.text = textView.text
+            lastSelection = textView.selectedRange
+            parent.selection = textView.selectedRange
+        }
+
+        func textViewDidChangeSelection(_ textView: UITextView) {
+            let range = textView.selectedRange
+            lastSelection = range
+            parent.selection = range
+        }
     }
 }

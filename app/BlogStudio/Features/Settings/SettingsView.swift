@@ -111,12 +111,6 @@ struct SettingsView: View {
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.background(scheme))
             .navigationTitle("设置")
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("完成") { UIApplication.endEditing() }
-                }
-            }
             .onAppear {
                 owner = store.settings.owner
                 repo = store.settings.repo

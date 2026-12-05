@@ -1,12 +1,4 @@
 import SwiftUI
-import UIKit
-
-extension UIApplication {
-    /// 收起当前所有输入框的键盘。
-    static func endEditing() {
-        shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    }
-}
 
 /// 全局轻提示 + 错误弹窗，挂在每个 Tab 的根视图上。
 struct StoreFeedback: ViewModifier {

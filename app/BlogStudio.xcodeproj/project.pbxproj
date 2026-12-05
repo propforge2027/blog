@@ -10,6 +10,7 @@
 		092D78FFFDE36380B72BE78C /* LocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54C34F4177681953E3B7DE7C /* LocationProvider.swift */; };
 		09A45DAC17E0AE6ACA7FC399 /* style.css in Resources */ = {isa = PBXBuildFile; fileRef = 9BB7B280CEA5B8DDC5DDB142 /* style.css */; };
 		0DAC182A0EE83C3EA48458F6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E6188D744541E4FF8184FA /* SettingsView.swift */; };
+		16209227922AC66C02FEF7CA /* AlbumsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 927B857A3C101B7FE1E4BA10 /* AlbumsView.swift */; };
 		17F197DBA8CD7C5999220619 /* MarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0AEB21923578675437DCD4 /* MarkdownRenderer.swift */; };
 		1A1B7A00185B50B3A042B721 /* YamlText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96A33780F207802E5EC4C978 /* YamlText.swift */; };
 		1BEEA1F180D9A73EDD4D6EB8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A7E813928A54A781882751B1 /* Assets.xcassets */; };
@@ -43,6 +44,7 @@
 		7A86C68D577B8C0E1F10720A /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		80600000931EB44AB32AC074 /* NowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowView.swift; sourceTree = "<group>"; };
 		8071E1E159C21FE7092299E2 /* PostListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostListView.swift; sourceTree = "<group>"; };
+		927B857A3C101B7FE1E4BA10 /* AlbumsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumsView.swift; sourceTree = "<group>"; };
 		95DB0756C10818C34E152F00 /* BlogStudio.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BlogStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		96A33780F207802E5EC4C978 /* YamlText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YamlText.swift; sourceTree = "<group>"; };
 		9B0AEB21923578675437DCD4 /* MarkdownRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownRenderer.swift; sourceTree = "<group>"; };
@@ -168,12 +170,21 @@
 		EBACA05FE4F153DA2E33594E /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				EF87F359430657922BAE3FC3 /* Albums */,
 				5EF126A02D10F0781138F93B /* Notes */,
 				26E64813777C2B85697E7E3F /* Now */,
 				83A04901B097BD4BB7DDF86B /* Posts */,
 				C32CC4A98763CFD06E2D34EE /* Settings */,
 			);
 			path = Features;
+			sourceTree = "<group>";
+		};
+		EF87F359430657922BAE3FC3 /* Albums */ = {
+			isa = PBXGroup;
+			children = (
+				927B857A3C101B7FE1E4BA10 /* AlbumsView.swift */,
+			);
+			path = Albums;
 			sourceTree = "<group>";
 		};
 		F2E1B9DA23C6DD0BC95A37F2 /* BlogStudio */ = {
@@ -263,6 +274,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				16209227922AC66C02FEF7CA /* AlbumsView.swift in Sources */,
 				42BB85E9BC0BB90B69250DBF /* BlogStore.swift in Sources */,
 				4DA0D70414B32C5EDDE6F793 /* BlogStudioApp.swift in Sources */,
 				8D0621A5C94561D4E51072CE /* DraftStore.swift in Sources */,
@@ -295,6 +307,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = PFLHBDJS9Y;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "自留地";
@@ -388,6 +401,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = PFLHBDJS9Y;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "自留地";

@@ -248,10 +248,6 @@ struct NoteComposerView: View {
                     }
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.busy)
                 }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("完成") { UIApplication.endEditing() }
-                }
             }
             .overlay {
                 if store.busy { BusyOverlay() }
