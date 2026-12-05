@@ -27,6 +27,8 @@
     s.setAttribute('data-category', el.getAttribute('data-category'));
     s.setAttribute('data-category-id', el.getAttribute('data-category-id'));
     s.setAttribute('data-mapping', el.getAttribute('data-mapping') || 'pathname');
+    var term = el.getAttribute('data-term');
+    if (term) s.setAttribute('data-term', term);
     s.setAttribute('data-strict', '0');
     s.setAttribute('data-reactions-enabled', '1');
     s.setAttribute('data-emit-metadata', '0');

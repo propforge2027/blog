@@ -1,13 +1,26 @@
+{{- $label := "comments" -}}
+{{- $text := "评论" -}}
+{{- $term := "" -}}
+{{- $mapping := "" -}}
+{{- if reflect.IsMap . -}}
+  {{- $label = .label | default "comments" -}}
+  {{- $text = .text | default "评论" -}}
+  {{- $term = .term | default "" -}}
+  {{- $mapping = .mapping | default "" -}}
+{{- end -}}
 {{- $c := site.Params.comments -}}
 {{- if and $c $c.enabled $c.repo $c.repoId $c.categoryId -}}
 <section class="comments" id="comments">
-  <div class="label" data-i18n="comments">评论</div>
+  <div class="label" data-i18n="{{ $label }}">{{ $text }}</div>
   <div id="giscus"
     data-repo="{{ $c.repo }}"
     data-repo-id="{{ $c.repoId }}"
     data-category="{{ $c.category | default "Comments" }}"
     data-category-id="{{ $c.categoryId }}"
-    data-mapping="{{ $c.mapping | default "pathname" }}"
+    data-mapping="{{ $mapping | default ($c.mapping | default "pathname") }}"
+    {{- with $term }}
+    data-term="{{ . }}"
+    {{- end }}
     data-theme-light="{{ "giscus/light.css" | absURL }}?v=1"
     data-theme-dark="{{ "giscus/dark.css" | absURL }}?v=1"></div>
 </section>

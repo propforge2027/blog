@@ -7,5 +7,6 @@
   <article class="prose">
     {{ .Content }}
   </article>
+  {{ partial "comments.html" (dict "label" "guestbook" "text" "留言板" "mapping" "specific" "term" "guestbook") }}
 </main>
 {{ end }}
