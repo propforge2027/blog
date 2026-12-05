@@ -2,8 +2,16 @@
 {{- if fileExists "content/music.yaml" -}}
   {{- $music = os.ReadFile "content/music.yaml" | transform.Unmarshal -}}
 {{- end -}}
-{{- $tracks := $music.tracks -}}
-{{- if not $tracks -}}{{- $tracks = slice -}}{{- end -}}
+{{- $tracks := slice -}}
+{{- range $music.tracks -}}
+  {{- $t := . -}}
+  {{- $src := $t.src | default "" -}}
+  {{- if $src -}}
+    {{- if hasPrefix $src "/" -}}{{- $src = strings.TrimPrefix "/" $src -}}{{- end -}}
+    {{- $t = merge $t (dict "src" ($src | relURL)) -}}
+  {{- end -}}
+  {{- $tracks = $tracks | append $t -}}
+{{- end -}}
 <div class="player" id="music-player" data-turbo-permanent
   data-tracks="{{ $tracks | jsonify }}"
   data-home="{{ $music.home | default "" }}" hidden>
