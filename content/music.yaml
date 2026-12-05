@@ -14,6 +14,9 @@ tracks:
   - id: 小红花
     title: 小红花
     src: /music/小红花.mp3
+  - id: "翻牡丹亭外"
+    title: "翻牡丹亭外"
+    src: "/music/翻牡丹亭外.mp3"
 #   - id: rain
 #     title: Rain on the Window
 #     src: /music/rain.mp3
