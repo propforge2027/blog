@@ -18,11 +18,11 @@ timeZone = "Asia/Shanghai"
   # 2. 安装 giscus App：https://github.com/apps/giscus ，授权该仓库
   # 3. 打开 https://giscus.app ，填仓库、选分类，复制 repo-id 和 category-id
   # 4. 下面四项填好，enabled 改为 true
-  enabled = false
+  enabled = true
   repo = "propforge2027/blog"
   repoId = "R_kgDOWINsyA"
-  category = "Comments"
-  categoryId = ""
+  category = "Announcements"
+  categoryId = "DIC_kwDOWINsyM4DMwWv"
   mapping = "pathname"
 
 [permalinks]
