@@ -144,7 +144,8 @@
     render();
   }
 
-  function onGesture() {
+  function onGesture(e) {
+    if (e.target && e.target.closest && e.target.closest('#music-player')) return;
     if (audio && currentId && audio.paused && !userPaused && !off) tryPlay();
   }
 
