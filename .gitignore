@@ -4,3 +4,7 @@
 .screenshots/
 .trae-html-share-packages/
 .DS_Store
+.trae/
+app/build/
+app/DerivedData/
+**/xcuserdata/
