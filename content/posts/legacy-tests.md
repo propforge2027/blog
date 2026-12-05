@@ -4,8 +4,10 @@ slug: "legacy-tests"
 date: 2026-11-16T21:00:00+08:00
 lang: zh
 summary: "一开始只是想改一行代码，最后花了两天补测试。值不值？我觉得值。"
-minutes: 7
 tags: ["工程"]
+music: "小红花"
+minutes: 7
+draft: true
 ---
 
 一开始只是想改一行代码。
