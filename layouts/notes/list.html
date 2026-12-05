@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ $notes := os.ReadFile "content/notes/notes.yaml" | transform.Unmarshal }}
-<main class="post-wrap">
+<main class="post-wrap notes-page">
   <a class="back" href="{{ site.Home.RelPermalink }}" data-i18n="back">← 返回</a>
   <header class="post-head">
     <h1 data-i18n="notes">碎念</h1>
@@ -19,11 +19,11 @@
       {{ $prev = $m }}
     {{ end }}
     <li>
-      <time>{{ $d.Format "01.02" }}{{ with .time }} {{ . }}{{ end }}</time>
-      <div class="note-body">
-        <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
-        {{ with .place }}<span class="note-place"><span class="pin">◎</span>{{ . }}</span>{{ end }}
+      <div class="notes-meta">
+        <time>{{ $d.Format "01.02" }}{{ with .time }} {{ . }}{{ end }}</time>
+        {{ with .place }}<span class="note-place"><span class="pin">📍</span>{{ . }}</span>{{ end }}
       </div>
+      <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
     </li>
   {{ end }}
   {{ if ne $prev "" }}</ul>{{ end }}

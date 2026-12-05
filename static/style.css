@@ -283,34 +283,43 @@ img { display: block; max-width: 100%; }
 /* ---------- 碎念 ---------- */
 .notes { list-style: none; margin: 0; padding: 0; }
 .notes li {
-  padding: 17px 0 19px;
+  padding: 18px 0 20px;
   border-bottom: 1px solid var(--line-soft);
 }
 .notes time {
-  display: block;
   font: 400 10.5px/1.4 var(--mono);
   color: var(--muted);
   letter-spacing: 0.04em;
 }
-.notes p {
-  margin: 5px 0 0;
-  font-size: 15px;
-  line-height: 1.85;
-  color: var(--ink-soft);
-}
+.notes p { margin: 0; font-size: 15px; line-height: 1.85; color: var(--ink-soft); }
 .notes p a { color: var(--accent); }
-.note-body { min-width: 0; }
-.notes .note-place {
+.notes .small { color: var(--muted); font-size: 14px; }
+
+/* 首页碎念：日期独占左列 */
+#notes .notes li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 20px;
+}
+#notes .notes time { padding-top: 3px; }
+
+/* 碎念页：日期时间与地点同行，地点居右 */
+.notes-page .notes-meta {
   display: flex;
-  width: fit-content;
-  align-items: center;
-  gap: 5px;
-  margin-top: 7px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.notes-page .notes p { margin-top: 6px; }
+.notes-page .note-place {
+  flex: none;
+  margin-left: auto;
   font: 400 12px/1.5 var(--sans);
   color: var(--muted);
+  white-space: nowrap;
 }
-.notes .note-place .pin { color: var(--accent); opacity: 0.65; font-size: 10px; }
-.notes .small { color: var(--muted); font-size: 14px; }
+.notes-page .note-place .pin { margin-right: 3px; font-size: 11px; }
 
 /* ---------- 关于 ---------- */
 .about p {
@@ -550,6 +559,8 @@ img { display: block; max-width: 100%; }
   .now-grid { grid-template-columns: 1fr; gap: 14px; }
   .posts li { grid-template-columns: 1fr; gap: 6px; }
   .posts .date { padding-top: 0; }
+  #notes .notes li { grid-template-columns: 1fr; gap: 6px; }
+  #notes .notes time { padding-top: 0; }
   .post-wrap { padding: 32px 20px 0; }
   .post-head h1 { font-size: 25px; }
   .pn { grid-template-columns: 1fr; }

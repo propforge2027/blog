@@ -2,6 +2,14 @@
 {{ $posts := where site.RegularPages.ByDate.Reverse "Section" "posts" }}
 {{ $notes := os.ReadFile "content/notes/notes.yaml" | transform.Unmarshal }}
 {{ $now := os.ReadFile "content/now.yaml" | transform.Unmarshal }}
+{{/* 站点更新时间：取最新文章或碎念的日期，与 Now 的更新时间分开 */}}
+{{ $siteUpdated := "" }}
+{{ with $posts }}{{ with index . 0 }}{{ $siteUpdated = .Date.Format "2006-01-02" }}{{ end }}{{ end }}
+{{ range $notes }}
+  {{ $noteDate := (time.AsTime .date).Format "2006-01-02" }}
+  {{ if gt $noteDate $siteUpdated }}{{ $siteUpdated = $noteDate }}{{ end }}
+{{ end }}
+{{ if eq $siteUpdated "" }}{{ $siteUpdated = $now.updated }}{{ end }}
 <main class="wrap">
   <section class="intro">
     <div class="avatar">屿</div>
@@ -13,14 +21,14 @@
       <span class="sep">/</span>
       <span id="clock">广州</span>
       <span class="sep">/</span>
-      <span data-rel="{{ $now.updated }}">更新于 2 天前</span>
+      <span data-rel="{{ $siteUpdated }}">更新于 {{ $siteUpdated }}</span>
     </div>
   </section>
 
   <section class="now">
     <div class="now-head">
       <h2>Now</h2>
-      <span id="now-updated" data-rel="{{ hugo.Data.now.updated }}">更新于 2 天前</span>
+      <span id="now-updated" data-rel="{{ $now.updated }}">更新于 {{ $now.updated }}</span>
     </div>
     <dl class="now-grid">
       <div><dt data-i18n="now.listening">在听</dt><dd>{{ $now.listening }}</dd></div>
@@ -49,11 +57,8 @@
     <ul class="notes">
       {{ range first 6 $notes }}
       <li>
-        <time>{{ (time.AsTime .date).Format "01.02" }}{{ with .time }} {{ . }}{{ end }}</time>
-        <div class="note-body">
-          <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
-          {{ with .place }}<span class="note-place"><span class="pin">◎</span>{{ . }}</span>{{ end }}
-        </div>
+        <time>{{ (time.AsTime .date).Format "01.02" }}</time>
+        <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
       </li>
       {{ end }}
     </ul>
