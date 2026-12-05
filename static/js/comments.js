@@ -2,7 +2,13 @@
   var SRC = 'https://giscus.app/client.js';
 
   function theme() {
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    var el = document.getElementById('giscus');
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (el) {
+      var custom = el.getAttribute(dark ? 'data-theme-dark' : 'data-theme-light');
+      if (custom) return custom;
+    }
+    return dark ? 'dark' : 'light';
   }
 
   function init() {

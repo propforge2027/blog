@@ -7,6 +7,8 @@
     data-repo-id="{{ $c.repoId }}"
     data-category="{{ $c.category | default "Comments" }}"
     data-category-id="{{ $c.categoryId }}"
-    data-mapping="{{ $c.mapping | default "pathname" }}"></div>
+    data-mapping="{{ $c.mapping | default "pathname" }}"
+    data-theme-light="{{ "giscus/light.css" | absURL }}?v=1"
+    data-theme-dark="{{ "giscus/dark.css" | absURL }}?v=1"></div>
 </section>
 {{- end -}}
