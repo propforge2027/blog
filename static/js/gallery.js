@@ -14,6 +14,7 @@
   function showOverview(push) {
     var el = root();
     if (!el) return;
+    el.classList.remove('album-open');
     var overview = document.getElementById('album-overview');
     if (overview) overview.hidden = false;
     var panels = el.querySelectorAll('[data-album-panel]');
@@ -37,6 +38,7 @@
     }
     var overview = document.getElementById('album-overview');
     if (overview) overview.hidden = true;
+    el.classList.add('album-open');
     for (var j = 0; j < panels.length; j++) panels[j].hidden = panels[j] !== target;
     if (push && location.hash !== '#' + id) location.hash = id;
     window.scrollTo(0, 0);
