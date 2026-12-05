@@ -13,4 +13,8 @@
 # 3. id 只用英文、数字和连字符，它同时是分享链接的锚点
 # 4. date 必填，格式 YYYY-MM-DD，用于时间线排序
 # 5. 文章里用 figure 引用的图片会自动汇总成「文章的照片」相册，不用在这里重复登记
-albums: []
+albums:
+  - id: "test"
+    title: "测试"
+    description: "这是一个测试相册"
+    photos: []
