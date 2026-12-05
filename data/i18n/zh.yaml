@@ -1,0 +1,32 @@
+nav.writing: 文章
+nav.notes: 碎念
+nav.about: 关于我
+back: ← 返回
+status: 现在：在重写这个站点
+updated: 上次更新：12 月 5 日
+now.listening: 在听
+now.reading: 在读
+now.building: 在折腾
+now.weekends: 周末
+writing: 文章
+notes: 碎念
+all: 全部文章 →
+all.notes: 全部碎念 →
+unit.posts: 篇
+unit.notes: 条
+tags: 标签
+min: 分钟
+words: 字
+views: 次浏览
+comments: 评论
+prev: ← 上一篇
+next: 下一篇 →
+copy: 复制
+copied: 已复制
+rel.today: 今天更新
+rel.oneday: 更新于昨天
+rel.days: "更新于 {n} 天前"
+rel.months: "更新于 {n} 个月前"
+footer.copy: © 2026 胜屿 · 用 Hugo 搭的 · 没有广告，也没有统计
+footer.about: 关于我
+footer.home: ← 回到首页

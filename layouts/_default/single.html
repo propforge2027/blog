@@ -1,0 +1,48 @@
+{{ define "main" }}
+<div id="progress"></div>
+<main class="post-wrap">
+  <a class="back" href="{{ site.Home.RelPermalink }}" data-i18n="back">← 返回</a>
+
+  <header class="post-head">
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.subtitle }}<p class="en-title">{{ . }}</p>{{ end }}
+    <div class="post-meta">
+      <span>{{ .Date.Format "2006-01-02" }}</span>
+      <span class="badge">{{ if eq .Params.lang "en" }}EN{{ else }}ZH{{ end }}</span>
+      <span>{{ with .Params.minutes }}{{ . }}{{ else }}{{ .ReadingTime }}{{ end }} <span data-i18n="min">分钟</span></span>
+      {{ with .Params.words }}<span>{{ . }} <span data-i18n="words">字</span></span>{{ end }}
+      {{ range .Params.tags }}
+        {{ $tag := . }}
+        {{ with site.GetPage (printf "/tags/%s" $tag) }}
+          <a class="tag" href="{{ .RelPermalink }}">#{{ $tag }}</a>
+        {{ else }}
+          <a class="tag" href="{{ printf "tags/%s/" ($tag | urlize) | relURL }}">#{{ $tag }}</a>
+        {{ end }}
+      {{ end }}
+      <span class="post-stats">
+        <span class="views"><span id="view-count">–</span> <span data-i18n="views">次浏览</span></span>
+        <button type="button" class="like-btn" id="like-btn" aria-label="点赞">
+          <span class="heart">♡</span><span id="like-count">–</span>
+        </button>
+      </span>
+    </div>
+  </header>
+
+  <article class="prose" data-slug="{{ .Slug }}">
+    {{ .Content }}
+
+    <nav class="pn">
+      {{ with .NextInSection }}
+      <a href="{{ .RelPermalink }}"><span class="dir" data-i18n="prev">← 上一篇</span>{{ .Title }}</a>
+      {{ end }}
+      {{ with .PrevInSection }}
+      <a href="{{ .RelPermalink }}"><span class="dir" data-i18n="next">下一篇 →</span>{{ .Title }}</a>
+      {{ end }}
+    </nav>
+
+    {{ partial "comments.html" . }}
+  </article>
+</main>
+
+<button id="top-btn" title="回到顶部">↑</button>
+{{ end }}

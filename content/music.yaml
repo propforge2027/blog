@@ -1,0 +1,19 @@
+# 音乐配置
+#
+# 用法：
+# 1. 把音频文件（mp3/m4a/ogg 等）放到 static/music/ 目录
+# 2. 在 tracks 里登记，id 自己起，文章 front matter 用它引用
+# 3. home 填一个 id，作为全站默认背景音乐；留空则首页不播
+# 4. 文章 front matter 写 music: 某个 id，进入该文章时切换成对应音乐
+#    没写 music 的文章会继续用 home 的音乐（若已在播放则不会中断）
+
+home: "小红花"
+
+tracks: 
+# tracks:
+  - id: 小红花
+    title: 小红花
+    src: /music/小红花.mp3
+#   - id: rain
+#     title: Rain on the Window
+#     src: /music/rain.mp3

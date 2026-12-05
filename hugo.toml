@@ -1,0 +1,35 @@
+baseURL = "https://propforge2027.github.io/blog/"
+locale = "zh-CN"
+defaultContentLanguage = "zh"
+title = "胜屿 · 自留地"
+enableRobotsTXT = true
+timeZone = "Asia/Shanghai"
+
+[taxonomies]
+  tag = "tags"
+
+[params]
+  author = "胜屿"
+  description = "技术笔记、生活碎片，和一些还没想清楚的想法。"
+
+[params.comments]
+  # giscus：零部署，留言需要 GitHub 账号，阅读不需要
+  # 1. 仓库设为 public，Settings → Features → 勾选 Discussions
+  # 2. 安装 giscus App：https://github.com/apps/giscus ，授权该仓库
+  # 3. 打开 https://giscus.app ，填仓库、选分类，复制 repo-id 和 category-id
+  # 4. 下面四项填好，enabled 改为 true
+  enabled = false
+  repo = "propforge2027/blog"
+  repoId = "R_kgDOWINsyA"
+  category = "Comments"
+  categoryId = ""
+  mapping = "pathname"
+
+[permalinks]
+  posts = "/posts/:slug/"
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.highlight]
+    noClasses = false

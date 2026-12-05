@@ -1,0 +1,8 @@
+{{- $src := .Get "src" -}}
+{{- $src = strings.TrimPrefix "/" $src | relURL -}}
+<figure class="figure">
+  <img src="{{ $src }}" alt="{{ .Get "alt" }}" loading="lazy">
+  {{- with .Get "caption" }}
+  <figcaption>{{ . }}</figcaption>
+  {{- end }}
+</figure>

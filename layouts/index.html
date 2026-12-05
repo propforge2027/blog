@@ -1,0 +1,60 @@
+{{ define "main" }}
+{{ $posts := where site.RegularPages.ByDate.Reverse "Section" "posts" }}
+{{ $notes := os.ReadFile "content/notes/notes.yaml" | transform.Unmarshal }}
+{{ $now := os.ReadFile "content/now.yaml" | transform.Unmarshal }}
+<main class="wrap">
+  <section class="intro">
+    <div class="avatar">屿</div>
+    <h1>胜屿<em>Shengyu</em></h1>
+    <p class="lede">技术为舟，生活为岸，胜屿自安</p>
+    <div class="status">
+      <span class="dot"></span>
+      <span data-i18n="status">现在：在重写这个站点</span>
+      <span class="sep">/</span>
+      <span id="clock">广州</span>
+      <span class="sep">/</span>
+      <span data-rel="{{ $now.updated }}">更新于 2 天前</span>
+    </div>
+  </section>
+
+  <section class="now">
+    <div class="now-head">
+      <h2>Now</h2>
+      <span id="now-updated" data-rel="{{ hugo.Data.now.updated }}">更新于 2 天前</span>
+    </div>
+    <dl class="now-grid">
+      <div><dt data-i18n="now.listening">在听</dt><dd>{{ $now.listening }}</dd></div>
+      <div><dt data-i18n="now.reading">在读</dt><dd>{{ $now.reading }}</dd></div>
+      <div><dt data-i18n="now.building">在折腾</dt><dd>{{ $now.building }}</dd></div>
+      <div><dt data-i18n="now.weekends">周末</dt><dd>{{ $now.weekends }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="block" id="writing">
+    <div class="block-head">
+      <h2 data-i18n="writing">文章</h2>
+      <span class="count">{{ len $posts }} <span data-i18n="unit.posts">篇</span></span>
+    </div>
+    <ul class="posts">
+      {{ range first 5 $posts }}{{ partial "post-item.html" . }}{{ end }}
+    </ul>
+    <a class="all" href="{{ "posts/" | relURL }}" data-i18n="all">全部文章 →</a>
+  </section>
+
+  <section class="block" id="notes">
+    <div class="block-head">
+      <h2 data-i18n="notes">碎念</h2>
+      <span class="count">{{ len $notes }} <span data-i18n="unit.notes">条</span></span>
+    </div>
+    <ul class="notes">
+      {{ range first 6 $notes }}
+      <li>
+        <time>{{ (time.AsTime .date).Format "01.02" }}</time>
+        <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
+      </li>
+      {{ end }}
+    </ul>
+    <a class="all" href="{{ "notes/" | relURL }}" data-i18n="all.notes">全部碎念 →</a>
+  </section>
+</main>
+{{ end }}

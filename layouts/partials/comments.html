@@ -1,0 +1,12 @@
+{{- $c := site.Params.comments -}}
+{{- if and $c $c.enabled $c.repo $c.repoId $c.categoryId -}}
+<section class="comments" id="comments">
+  <div class="label" data-i18n="comments">评论</div>
+  <div id="giscus"
+    data-repo="{{ $c.repo }}"
+    data-repo-id="{{ $c.repoId }}"
+    data-category="{{ $c.category | default "Comments" }}"
+    data-category-id="{{ $c.categoryId }}"
+    data-mapping="{{ $c.mapping | default "pathname" }}"></div>
+</section>
+{{- end -}}

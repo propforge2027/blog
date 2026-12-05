@@ -1,0 +1,26 @@
+{{ define "main" }}
+<main class="post-wrap">
+  <a class="back" href="{{ site.Home.RelPermalink }}" data-i18n="back">← 返回</a>
+
+  {{ if eq .Kind "term" }}
+  <header class="post-head">
+    <h1>#{{ .Title }}</h1>
+    <div class="post-meta">
+      <span>{{ len .Pages }} <span data-i18n="unit.posts">篇</span></span>
+    </div>
+  </header>
+  <ul class="posts">
+    {{ range .Pages.ByDate.Reverse }}{{ partial "post-item.html" . }}{{ end }}
+  </ul>
+  {{ else }}
+  <header class="post-head">
+    <h1 data-i18n="tags">标签</h1>
+  </header>
+  <div class="tag-cloud">
+    {{ range .Pages.ByTitle }}
+    <a href="{{ .RelPermalink }}">#{{ .Title }}<span>{{ len .Pages }}</span></a>
+    {{ end }}
+  </div>
+  {{ end }}
+</main>
+{{ end }}

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body{{ with .Params.music }} data-music="{{ . }}"{{ end }}>
+{{ partial "header.html" . }}
+{{ block "main" . }}{{ end }}
+{{ partial "footer.html" . }}
+{{ partial "player.html" . }}
+</body>
+</html>

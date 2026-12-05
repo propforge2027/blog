@@ -1,0 +1,13 @@
+{{- $music := dict -}}
+{{- if fileExists "content/music.yaml" -}}
+  {{- $music = os.ReadFile "content/music.yaml" | transform.Unmarshal -}}
+{{- end -}}
+{{- $tracks := $music.tracks -}}
+{{- if not $tracks -}}{{- $tracks = slice -}}{{- end -}}
+<div class="player" id="music-player" data-turbo-permanent
+  data-tracks="{{ $tracks | jsonify }}"
+  data-home="{{ $music.home | default "" }}" hidden>
+  <button class="player-btn" id="player-toggle" type="button" aria-label="播放">▶</button>
+  <span class="player-title" id="player-title"></span>
+  <button class="player-close" id="player-close" type="button" aria-label="关闭音乐">×</button>
+</div>

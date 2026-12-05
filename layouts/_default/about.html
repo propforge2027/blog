@@ -1,0 +1,11 @@
+{{ define "main" }}
+<main class="post-wrap">
+  <a class="back" href="{{ site.Home.RelPermalink }}" data-i18n="back">← 返回</a>
+  <header class="post-head">
+    <h1 data-i18n="nav.about">关于我</h1>
+  </header>
+  <article class="prose">
+    {{ .Content }}
+  </article>
+</main>
+{{ end }}

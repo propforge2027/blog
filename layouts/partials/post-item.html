@@ -1,0 +1,20 @@
+<li>
+  <a class="post-hit" href="{{ .RelPermalink }}" aria-label="{{ .Title }}"></a>
+  <span class="date">{{ .Date.Format "01.02" }}</span>
+  <div>
+    <h3>{{ .Title }}</h3>
+    <p class="note">{{ with .Params.summary }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 100 }}{{ end }}</p>
+    <div class="tags">
+      <span class="badge">{{ if eq .Params.lang "en" }}EN{{ else }}ZH{{ end }}</span>
+      {{ range .Params.tags }}
+        {{ $tag := . }}
+        {{ with site.GetPage (printf "/tags/%s" $tag) }}
+          <a href="{{ .RelPermalink }}">#{{ $tag }}</a>
+        {{ else }}
+          <a href="{{ printf "tags/%s/" ($tag | urlize) | relURL }}">#{{ $tag }}</a>
+        {{ end }}
+      {{ end }}
+      <span class="dim">{{ with .Params.minutes }}{{ . }}{{ else }}{{ .ReadingTime }}{{ end }} <span data-i18n="min">分钟</span></span>
+    </div>
+  </div>
+</li>

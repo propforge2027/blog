@@ -1,0 +1,28 @@
+{{ define "main" }}
+{{ $notes := os.ReadFile "content/notes/notes.yaml" | transform.Unmarshal }}
+<main class="post-wrap">
+  <a class="back" href="{{ site.Home.RelPermalink }}" data-i18n="back">← 返回</a>
+  <header class="post-head">
+    <h1 data-i18n="notes">碎念</h1>
+    <div class="post-meta">
+      <span>{{ len $notes }} <span data-i18n="unit.notes">条</span></span>
+    </div>
+  </header>
+  {{ $prev := "" }}
+  {{ range $notes }}
+    {{ $d := time.AsTime .date }}
+    {{ $m := $d.Format "2006 · 01" }}
+    {{ if ne $m $prev }}
+      {{ if ne $prev "" }}</ul>{{ end }}
+      <h2 class="month">{{ $m }}</h2>
+      <ul class="notes">
+      {{ $prev = $m }}
+    {{ end }}
+    <li>
+      <time>{{ $d.Format "01.02" }}</time>
+      <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
+    </li>
+  {{ end }}
+  {{ if ne $prev "" }}</ul>{{ end }}
+</main>
+{{ end }}
