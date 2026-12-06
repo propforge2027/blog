@@ -7,7 +7,7 @@
 # 4. 文章 front matter 写 music: 某个 id，进入该文章时切换成对应音乐
 #    没写 music 的文章会继续用 home 的音乐（若已在播放则不会中断）
 
-home: "翻牡丹亭外"
+home: "其实你不懂我的心"
 
 tracks: 
 # tracks:
