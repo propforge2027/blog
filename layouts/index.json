@@ -1,0 +1,47 @@
+{{- $posts := where site.RegularPages.ByDate.Reverse "Section" "posts" -}}
+{{- $notes := os.ReadFile "content/notes/notes.yaml" | transform.Unmarshal -}}
+{{- $albumData := dict -}}
+{{- with os.ReadFile "content/albums/albums.yaml" }}{{ $albumData = . | transform.Unmarshal }}{{ end -}}
+{{- $items := slice -}}
+{{- range $posts }}
+  {{- $items = $items | append (dict
+    "kind" "post"
+    "title" .Title
+    "url" .RelPermalink
+    "date" (.Date.Format "2006-01-02")
+    "lang" (or .Params.lang "zh")
+    "tags" (or .Params.tags (slice))
+    "text" (.Plain | truncate 2000 "")) }}
+{{- end }}
+{{- range $notes }}
+  {{- $d := time.AsTime .date }}
+  {{- $anchor := printf "note-%s" (substr (md5 (printf "%s|%s" $d .text)) 0 8) }}
+  {{- $items = $items | append (dict
+    "kind" "note"
+    "title" (.text | truncate 60 "")
+    "url" (printf "%s#%s" ("notes/" | relURL) $anchor)
+    "date" ($d.Format "2006-01-02")
+    "lang" (or .lang "zh")
+    "tags" (slice)
+    "text" .text) }}
+{{- end }}
+{{- with $albumData.albums }}
+  {{- range . }}
+    {{- $photos := sort (.photos | default slice) "date" "desc" }}
+    {{- $latest := "" }}
+    {{- with index $photos 0 }}{{ $latest = .date }}{{ end }}
+    {{- $text := .description | default "" }}
+    {{- range $photos }}
+      {{- with .caption }}{{ $text = printf "%s %s" $text . }}{{ end }}
+    {{- end }}
+    {{- $items = $items | append (dict
+      "kind" "album"
+      "title" .title
+      "url" (printf "%s#%s" ("albums/" | relURL) .id)
+      "date" $latest
+      "lang" "zh"
+      "tags" (slice)
+      "text" ($text | truncate 2000 "")) }}
+  {{- end }}
+{{- end }}
+{{- $items | jsonify }}

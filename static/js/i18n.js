@@ -34,6 +34,10 @@
       var v = d[el.getAttribute('data-i18n')];
       if (v !== undefined) el.textContent = v;
     });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var v = d[el.getAttribute('data-i18n-placeholder')];
+      if (v !== undefined) el.setAttribute('placeholder', v);
+    });
     document.querySelectorAll('.lang button').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-lang') === lang);
     });

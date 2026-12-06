@@ -28,6 +28,13 @@
     </div>
   </header>
 
+  {{ if strings.Contains .TableOfContents "<li>" }}
+  <details class="toc">
+    <summary data-i18n="toc">目录</summary>
+    {{ .TableOfContents }}
+  </details>
+  {{ end }}
+
   <article class="prose" data-slug="{{ .Slug }}">
     {{ .Content }}
 

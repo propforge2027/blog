@@ -1,0 +1,27 @@
+{{ define "main" }}
+{{ $posts := where site.RegularPages.ByDate.Reverse "Section" "posts" }}
+{{ $years := $posts.GroupByDate "2006" }}
+<main class="post-wrap">
+  <a class="back" href="{{ site.Home.RelPermalink }}" data-i18n="back">← 返回</a>
+  <header class="post-head">
+    <h1 data-i18n="archive.title">归档</h1>
+    <div class="post-meta">
+      <span>{{ len $posts }} <span data-i18n="unit.posts">篇</span></span>
+    </div>
+  </header>
+  {{ range $years }}
+  <section class="archive-year">
+    <h2>{{ .Key }} <span>{{ len .Pages }}</span></h2>
+    <ul class="archive-list">
+      {{ range .Pages }}
+      <li>
+        <time>{{ .Date.Format "01.02" }}</time>
+        <a href="{{ .RelPermalink }}">{{ .Title }}{{ if eq .Params.lang "en" }} <span class="badge">EN</span>{{ end }}</a>
+      </li>
+      {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+  {{ if not $posts }}<p class="search-hint" data-i18n="archive.empty">还没有文章。</p>{{ end }}
+</main>
+{{ end }}

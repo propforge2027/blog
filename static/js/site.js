@@ -66,6 +66,16 @@
     });
   }
 
+  function highlightNote() {
+    document.querySelectorAll('.note-hit').forEach(function (el) {
+      el.classList.remove('note-hit');
+    });
+    var hash = location.hash;
+    if (hash.indexOf('#note-') !== 0) return;
+    var target = document.getElementById(hash.slice(1));
+    if (target) target.classList.add('note-hit');
+  }
+
   function init() {
     applyTheme();
 
@@ -83,6 +93,7 @@
     tickClock();
     enhanceCode();
     bindScroll();
+    highlightNote();
 
     var progress = document.getElementById('progress');
     if (progress) progress.style.width = '0%';

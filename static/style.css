@@ -863,3 +863,131 @@ img { display: block; max-width: 100%; }
   .player { right: 14px; bottom: 14px; }
   .player-title { max-width: 100px; }
 }
+
+/* ---------- 文章目录 ---------- */
+.toc {
+  margin: 26px 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 18px;
+}
+.toc summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 13px 0;
+  font: 400 10.5px/1 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--accent);
+}
+.toc[open] summary::before { content: "▾"; }
+.toc summary:hover { color: var(--ink); }
+.toc nav { max-height: 55vh; overflow-y: auto; padding-right: 4px; }
+.toc nav ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.toc nav ul ul { padding-left: 16px; margin-top: 6px; }
+.toc nav li { margin: 7px 0; }
+.toc nav a { font-size: 13.5px; color: var(--ink-soft); }
+.toc nav a:hover { color: var(--accent); }
+
+/* ---------- 归档 ---------- */
+.archive-year { margin-top: 34px; }
+.archive-year h2 {
+  display: flex; align-items: baseline; gap: 10px;
+  margin: 0 0 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.archive-year h2 span { font-size: 10px; }
+.archive-list { list-style: none; margin: 0; padding: 0; }
+.archive-list li {
+  display: flex; gap: 18px; align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--line-soft);
+}
+.archive-list time {
+  flex: none; width: 40px;
+  font: 400 10.5px/1.8 var(--mono);
+  color: var(--muted);
+}
+.archive-list a { color: var(--ink-soft); font-size: 15.5px; }
+.archive-list a:hover { color: var(--accent); }
+
+/* ---------- 搜索 ---------- */
+.search-box { margin: 24px 0 8px; }
+#search-input {
+  width: 100%;
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 400 17px/1.5 var(--sans);
+  outline: none;
+}
+#search-input:focus { border-color: var(--accent); }
+#search-input::placeholder { color: var(--muted); }
+.search-hint, .search-status {
+  margin: 10px 0 0;
+  font: 400 11px/1.7 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.search-status { margin-top: 18px; }
+.search-results { list-style: none; margin: 6px 0 0; padding: 0; }
+.search-results li { border-bottom: 1px solid var(--line-soft); }
+.search-results li a { display: block; padding: 16px 0; }
+.search-results h3 {
+  margin: 0 0 5px;
+  font-size: 16.5px; font-weight: 500;
+  color: var(--ink);
+}
+.search-results li a:hover h3 { color: var(--accent); }
+.search-meta {
+  font: 400 10px/1.6 var(--mono);
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.search-results p {
+  margin: 7px 0 0;
+  font-size: 13.5px; line-height: 1.75;
+  color: var(--muted);
+}
+.search-results mark {
+  background: var(--accent-soft);
+  color: var(--ink);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* ---------- 导航搜索 ---------- */
+.nav a.nav-search {
+  display: flex; align-items: center;
+  padding: 4px 0;
+}
+.nav a.nav-search svg { display: block; }
+.icon-btn.search-mobile { display: none; }
+@media (max-width: 640px) {
+  .icon-btn.search-mobile {
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+}
+
+/* ---------- 碎念锚点（搜索跳转） ---------- */
+.notes-page .notes li { scroll-margin-top: calc(var(--nav-h) + 24px); }
+.notes-page .notes li:target {
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+.notes-page .notes li.note-hit {
+  background: var(--accent-soft);
+  border-radius: 6px;
+}

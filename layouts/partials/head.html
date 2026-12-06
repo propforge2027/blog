@@ -8,14 +8,23 @@
 <link rel="apple-touch-icon" sizes="180x180" href="{{ "apple-touch-icon.png" | relURL }}">
 <link rel="manifest" href="{{ "site.webmanifest" | relURL }}">
 <meta name="theme-color" content="#faf8f3">
-<link rel="stylesheet" href="{{ "style.css" | relURL }}">
+{{ $cssV := substr (md5 (os.ReadFile "static/style.css")) 0 8 }}
+<link rel="stylesheet" href="{{ printf "%s?v=%s" ("style.css" | relURL) $cssV }}">
 <script>
 window.I18N = {{ dict "zh" hugo.Data.i18n.zh "en" hugo.Data.i18n.en | jsonify | safeJS }};
 </script>
-<script src="{{ "js/turbo.min.js" | relURL }}" defer></script>
-<script src="{{ "js/i18n.js" | relURL }}" defer></script>
-<script src="{{ "js/site.js" | relURL }}" defer></script>
-{{ if eq .Section "albums" }}<script src="{{ "js/gallery.js" | relURL }}" defer></script>{{ end }}
-<script src="{{ "js/stats.js" | relURL }}" defer></script>
-<script src="{{ "js/music.js" | relURL }}" defer></script>
-<script src="{{ "js/comments.js" | relURL }}" defer></script>
+{{ $turboV := substr (md5 (os.ReadFile "static/js/turbo.min.js")) 0 8 }}
+{{ $i18nV := substr (md5 (os.ReadFile "static/js/i18n.js")) 0 8 }}
+{{ $siteV := substr (md5 (os.ReadFile "static/js/site.js")) 0 8 }}
+{{ $statsV := substr (md5 (os.ReadFile "static/js/stats.js")) 0 8 }}
+{{ $musicV := substr (md5 (os.ReadFile "static/js/music.js")) 0 8 }}
+{{ $commentsV := substr (md5 (os.ReadFile "static/js/comments.js")) 0 8 }}
+{{ $searchV := substr (md5 (os.ReadFile "static/js/search.js")) 0 8 }}
+<script src="{{ printf "%s?v=%s" ("js/turbo.min.js" | relURL) $turboV }}" defer></script>
+<script src="{{ printf "%s?v=%s" ("js/i18n.js" | relURL) $i18nV }}" defer></script>
+<script src="{{ printf "%s?v=%s" ("js/site.js" | relURL) $siteV }}" defer></script>
+{{ if eq .Section "albums" }}{{ $galleryV := substr (md5 (os.ReadFile "static/js/gallery.js")) 0 8 }}<script src="{{ printf "%s?v=%s" ("js/gallery.js" | relURL) $galleryV }}" defer></script>{{ end }}
+<script src="{{ printf "%s?v=%s" ("js/stats.js" | relURL) $statsV }}" defer></script>
+<script src="{{ printf "%s?v=%s" ("js/music.js" | relURL) $musicV }}" defer></script>
+<script src="{{ printf "%s?v=%s" ("js/comments.js" | relURL) $commentsV }}" defer></script>
+<script src="{{ printf "%s?v=%s" ("js/search.js" | relURL) $searchV }}" defer></script>

@@ -39,3 +39,17 @@ albums.back: ← 全部相册
 albums.unit: 张
 albums.unitAlbums: 本
 albums.empty: 还没有相册。
+nav.archive: 归档
+footer.archive: 归档
+archive.title: 归档
+archive.empty: 还没有文章。
+search.title: 搜索
+search.placeholder: 搜索文章、碎念和相册…
+search.hint: 输入关键词，搜索标题、标签、正文、碎念和相册说明。
+search.found: 找到 {n} 篇
+search.empty: 没有找到相关文章。
+search.failed: 搜索索引加载失败，请刷新重试。
+search.type.post: 文章
+search.type.note: 碎念
+search.type.album: 相册
+toc: 目录
