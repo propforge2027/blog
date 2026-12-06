@@ -172,6 +172,80 @@ struct GitHubClient {
         _ = try await send("\(repoPath)/contents/\(path)", method: "DELETE", body: body)
     }
 
+    // MARK: - 批量提交（Git Data API）
+
+    /// 一次提交完成多个文件的写入与删除，values 为 nil 表示删除。
+    /// Git 不保存空目录，目录里的文件全部删除后目录自然消失。
+    func commitFiles(_ changes: [String: Data?], message: String) async throws {
+        guard !changes.isEmpty else { return }
+
+        let head = try await headCommitSHA()
+        let baseTree = try await treeSHA(of: head)
+
+        var entries: [[String: Any]] = []
+        for path in changes.keys.sorted() {
+            if let value = changes[path], let data = value {
+                let blob = try await createBlob(data)
+                entries.append(["path": path, "mode": "100644", "type": "blob", "sha": blob])
+            } else {
+                entries.append(["path": path, "mode": "100644", "type": "blob", "sha": NSNull()])
+            }
+        }
+
+        let treeBody: [String: Any] = ["base_tree": baseTree, "tree": entries]
+        let treeData = try await send("\(repoPath)/git/trees", method: "POST", body: treeBody)
+        guard let newTree = Self.sha(from: treeData) else { throw GitHubError.invalidData }
+
+        let commitBody: [String: Any] = [
+            "message": message,
+            "tree": newTree,
+            "parents": [head]
+        ]
+        let commitData = try await send("\(repoPath)/git/commits", method: "POST", body: commitBody)
+        guard let newCommit = Self.sha(from: commitData) else { throw GitHubError.invalidData }
+
+        do {
+            _ = try await send(
+                "\(repoPath)/git/refs/heads/\(branch)",
+                method: "PATCH",
+                body: ["sha": newCommit, "force": false]
+            )
+        } catch {
+            throw GitHubError.conflict("远端刚有新的提交，请刷新后重试")
+        }
+    }
+
+    private func headCommitSHA() async throws -> String {
+        let data = try await send("\(repoPath)/git/ref/heads/\(branch)")
+        guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let target = object["object"] as? [String: Any],
+              let sha = target["sha"] as? String else { throw GitHubError.invalidData }
+        return sha
+    }
+
+    private func treeSHA(of commit: String) async throws -> String {
+        let data = try await send("\(repoPath)/git/commits/\(commit)")
+        guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let tree = object["tree"] as? [String: Any],
+              let sha = tree["sha"] as? String else { throw GitHubError.invalidData }
+        return sha
+    }
+
+    private func createBlob(_ data: Data) async throws -> String {
+        let body: [String: Any] = [
+            "content": data.base64EncodedString(),
+            "encoding": "base64"
+        ]
+        let response = try await send("\(repoPath)/git/blobs", method: "POST", body: body)
+        guard let sha = Self.sha(from: response) else { throw GitHubError.invalidData }
+        return sha
+    }
+
+    private static func sha(from data: Data) -> String? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return object["sha"] as? String
+    }
+
     func repoInfo() async throws -> RepoInfo {
         let data = try await send(repoPath)
         return try JSONDecoder().decode(RepoInfo.self, from: data)

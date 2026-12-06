@@ -688,63 +688,50 @@ final class BlogStore: ObservableObject {
             let removedTitle = list[index].title
             list.removeAll { $0.id == album.id }
             let content = YamlText.renderAlbums(list, in: file.content)
-            _ = try await client.putFile(
-                path: "content/albums/albums.yaml",
-                data: Data(content.utf8),
-                message: "album: 删除《\(removedTitle)》",
-                sha: file.sha
-            )
-            albumsRaw = content
-            albums = list
 
+            var changes: [String: Data?] = ["content/albums/albums.yaml": Data(content.utf8)]
             var deleted = 0
             var kept = 0
-            var failed = 0
             var handledPaths = Set<String>()
 
-            // 先清掉相册目录里的所有文件（包括已从相册移除但残留的图片）
+            // 清掉相册目录里的所有文件，包括已从相册移除但残留的图片
             let folder = "static/img/albums/\(album.id)"
             if let entries = try? await client.listDirectory(folder) {
                 for entry in entries where entry.type == "file" {
                     let src = "/img/albums/\(album.id)/\(entry.name)"
                     guard let path = Self.repoImagePath(for: src) else { continue }
                     handledPaths.insert(path)
-                    guard !isImageReferenced(src) else {
+                    guard !isImageReferenced(src, in: list) else {
                         kept += 1
                         continue
                     }
-                    do {
-                        try await client.deleteFile(
-                            path: path,
-                            sha: entry.sha,
-                            message: "img: 删除 \(src)"
-                        )
-                        deleted += 1
-                    } catch {
-                        failed += 1
-                    }
+                    changes[path] = nil
+                    deleted += 1
                 }
             }
 
             for photo in removedPhotos {
-                if let path = Self.repoImagePath(for: photo.src), handledPaths.contains(path) {
+                guard let path = Self.repoImagePath(for: photo.src), !handledPaths.contains(path) else { continue }
+                guard !isImageReferenced(photo.src, in: list) else {
+                    kept += 1
                     continue
                 }
-                switch await deletePhotoFileIfUnused(photo) {
-                case .deleted: deleted += 1
-                case .kept: kept += 1
-                case .failed: failed += 1
+                if (try? await client.getFile(path)) != nil {
+                    changes[path] = nil
                 }
+                deleted += 1
             }
 
-            if deleted == 0 && kept == 0 && failed == 0 {
+            try await client.commitFiles(changes, message: "album: 删除《\(removedTitle)》")
+            albumsRaw = content
+            albums = list
+
+            if deleted == 0 && kept == 0 {
                 toast = "相册已删除"
-            } else if failed == 0 && kept == 0 {
+            } else if kept == 0 {
                 toast = "相册和 \(deleted) 张照片已删除"
-            } else if failed == 0 {
-                toast = "相册已删除；\(kept) 张照片仍被其他内容引用，文件保留"
             } else {
-                toast = "相册已删除，\(failed) 张照片文件删除失败，可稍后重试"
+                toast = "相册已删除；\(kept) 张照片仍被其他内容引用，文件保留"
             }
             return true
         } catch {
@@ -763,35 +750,32 @@ final class BlogStore: ObservableObject {
         defer { end() }
 
         do {
-            var added: [AlbumPhoto] = []
-            for upload in uploads {
-                let name = Self.imageName(extension: upload.fileExtension)
-                let path = "static/img/albums/\(albumID)/\(name)"
-                _ = try await client.putFile(
-                    path: path,
-                    data: upload.data,
-                    message: "img: albums/\(albumID)/\(name)",
-                    sha: nil
-                )
-                added.append(AlbumPhoto(src: "/img/albums/\(albumID)/\(name)", date: PostDate.today(), caption: ""))
-            }
-
             guard let file = try await client.getFile("content/albums/albums.yaml") else {
-                errorMessage = "albums.yaml 不存在，照片已上传但未加入相册"
+                errorMessage = "albums.yaml 不存在，请刷新后重试"
                 return false
             }
             var list = YamlText.parseAlbums(file.content)
             guard let index = list.firstIndex(where: { $0.id == albumID }) else {
-                errorMessage = "这本相册已经不存在了，照片已上传但未加入相册"
+                errorMessage = "这本相册已经不存在了，请刷新"
                 return false
             }
+
+            var changes: [String: Data?] = [:]
+            var added: [AlbumPhoto] = []
+            for upload in uploads {
+                let name = Self.imageName(extension: upload.fileExtension)
+                let path = "static/img/albums/\(albumID)/\(name)"
+                changes[path] = upload.data
+                added.append(AlbumPhoto(src: "/img/albums/\(albumID)/\(name)", date: PostDate.today(), caption: ""))
+            }
+
             list[index].photos.insert(contentsOf: added, at: 0)
             let content = YamlText.renderAlbums(list, in: file.content)
-            _ = try await client.putFile(
-                path: "content/albums/albums.yaml",
-                data: Data(content.utf8),
-                message: "album: 上传 \(added.count) 张照片到《\(list[index].title)》",
-                sha: file.sha
+            changes["content/albums/albums.yaml"] = Data(content.utf8)
+
+            try await client.commitFiles(
+                changes,
+                message: "album: 向《\(list[index].title)》添加 \(added.count) 张照片"
             )
             albumsRaw = content
             albums = list
@@ -831,35 +815,37 @@ final class BlogStore: ObservableObject {
                 return false
             }
             let content = YamlText.renderAlbums(list, in: file.content)
-            _ = try await client.putFile(
-                path: "content/albums/albums.yaml",
-                data: Data(content.utf8),
-                message: "album: 从《\(list[index].title)》删除 \(removedCount) 张照片",
-                sha: file.sha
+
+            var changes: [String: Data?] = ["content/albums/albums.yaml": Data(content.utf8)]
+            var deleted = 0
+            var kept = 0
+            for photo in targets {
+                guard !isImageReferenced(photo.src, in: list) else {
+                    kept += 1
+                    continue
+                }
+                guard let path = Self.repoImagePath(for: photo.src) else {
+                    kept += 1
+                    continue
+                }
+                if (try? await client.getFile(path)) != nil {
+                    changes[path] = nil
+                }
+                deleted += 1
+            }
+
+            try await client.commitFiles(
+                changes,
+                message: "album: 从《\(list[index].title)》删除 \(removedCount) 张照片"
             )
             albumsRaw = content
             albums = list
 
-            var deleted = 0
-            var kept = 0
-            var failed = 0
-            for photo in targets {
-                switch await deletePhotoFileIfUnused(photo) {
-                case .deleted: deleted += 1
-                case .kept: kept += 1
-                case .failed: failed += 1
-                }
-            }
-
             let unit = removedCount == 1 ? "照片" : "\(removedCount) 张照片"
-            if failed == 0 && kept == 0 {
+            if kept == 0 {
                 toast = removedCount == 1 ? "照片已删除" : "已删除 \(removedCount) 张照片"
-            } else if failed == 0 {
-                toast = "\(unit)已从相册移除；\(kept) 张仍被其他内容引用，文件保留"
-            } else if kept == 0 {
-                toast = "\(unit)已从相册移除，\(failed) 张文件删除失败，可稍后重试"
             } else {
-                toast = "\(unit)已从相册移除；\(kept) 张被引用保留，\(failed) 张删除失败"
+                toast = "\(unit)已从相册移除；\(kept) 张仍被其他内容引用，文件保留"
             }
             return true
         } catch {
@@ -868,34 +854,10 @@ final class BlogStore: ObservableObject {
         }
     }
 
-    private enum PhotoFileDeletion {
-        case deleted
-        case kept
-        case failed
-    }
-
     /// 图片是否还被文章或其他相册引用。
-    private func isImageReferenced(_ src: String) -> Bool {
+    private func isImageReferenced(_ src: String, in albumsList: [Album]) -> Bool {
         if articlePhotos.contains(where: { $0.src == src }) { return true }
-        return albums.contains { $0.photos.contains { $0.src == src } }
-    }
-
-    /// 照片从相册移除后，如果没有被其他相册或文章引用，就真正删除仓库里的文件。
-    private func deletePhotoFileIfUnused(_ photo: AlbumPhoto) async -> PhotoFileDeletion {
-        guard let client else { return .failed }
-        guard !isImageReferenced(photo.src) else { return .kept }
-        guard let path = Self.repoImagePath(for: photo.src) else { return .kept }
-        do {
-            guard let file = try await client.getFile(path) else { return .deleted }
-            try await client.deleteFile(
-                path: path,
-                sha: file.sha,
-                message: "img: 删除 \(photo.src)"
-            )
-            return .deleted
-        } catch {
-            return .failed
-        }
+        return albumsList.contains { $0.photos.contains { $0.src == src } }
     }
 
     private static func repoImagePath(for src: String) -> String? {
