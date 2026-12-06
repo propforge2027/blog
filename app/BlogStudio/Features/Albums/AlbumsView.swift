@@ -19,11 +19,31 @@ struct AlbumsView: View {
                         title: "先配置 GitHub Token",
                         subtitle: "在「设置」里填入令牌，就能管理相册了。"
                     )
+                } else if !store.albumsLoaded {
+                    if let error = store.albumsError {
+                        EmptyStateView(
+                            icon: "exclamationmark.icloud",
+                            title: "相册没读出来",
+                            subtitle: error,
+                            actionTitle: "重新加载",
+                            action: { Task { await store.refreshAlbums() } }
+                        )
+                    } else {
+                        VStack(spacing: 12) {
+                            ProgressView()
+                            Text("正在读取相册…")
+                                .font(.footnote)
+                                .foregroundStyle(Theme.secondary(scheme))
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                 } else if store.albums.isEmpty && store.articlePhotos.isEmpty {
                     EmptyStateView(
                         icon: "photo.on.rectangle.angled",
                         title: "还没有相册",
-                        subtitle: "点右上角新建一本，或者先往文章里插图。"
+                        subtitle: store.albumsError ?? "点右上角新建一本，或者先往文章里插图。",
+                        actionTitle: "重新加载",
+                        action: { Task { await store.refreshAlbums() } }
                     )
                 } else {
                     list
@@ -118,7 +138,7 @@ struct AlbumsView: View {
 
     private func albumRow(_ album: Album) -> some View {
         HStack(spacing: 12) {
-            AlbumCover(url: cover(of: album).flatMap { store.imageURL(for: $0.src) }, scheme: scheme)
+            AlbumCover(src: cover(of: album)?.src, scheme: scheme)
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
@@ -237,7 +257,7 @@ struct AlbumDetailView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     PhotosPicker(
                         selection: $pickerItems,
-                        maxSelectionCount: 10,
+                        maxSelectionCount: 30,
                         matching: .images
                     ) {
                         if uploading {
@@ -362,12 +382,8 @@ struct AlbumDetailView: View {
                                     Rectangle()
                                         .fill(Theme.surface(scheme))
                                         .overlay {
-                                            AsyncImage(url: store.imageURL(for: photo.src)) { phase in
-                                                if let image = phase.image {
-                                                    image.resizable().scaledToFill()
-                                                }
-                                            }
-                                            .clipped()
+                                            PhotoThumbnail(src: photo.src, contentMode: .fill)
+                                                .clipped()
                                         }
                                         .aspectRatio(1, contentMode: .fit)
                                         .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
@@ -646,26 +662,43 @@ struct PhotoViewerView: View {
             } message: {
                 Text("会从相册移除，并删除仓库里的图片文件（若没有文章或其他相册在用）。")
             }
+            .onAppear { prefetch(around: index) }
+            .onChange(of: index) { _, newValue in prefetch(around: newValue) }
         }
         .preferredColorScheme(.dark)
     }
 
     private func page(_ photo: AlbumPhoto) -> some View {
-        AsyncImage(url: store.imageURL(for: photo.src)) { phase in
-            switch phase {
-            case .success(let image):
-                image
-                    .resizable()
-                    .scaledToFit()
-            case .failure:
-                Image(systemName: "photo")
-                    .font(.system(size: 40, weight: .light))
-                    .foregroundStyle(.white.opacity(0.4))
-            default:
-                ProgressView().tint(.white)
+        ZStack {
+            ProgressView().tint(.white)
+            // 先显示 1600px 预览，原图加载完成后覆盖，避免空白等待。
+            AsyncImage(url: store.previewURL(for: photo.src)) { phase in
+                if let image = phase.image {
+                    image.resizable().scaledToFit()
+                }
+            }
+            AsyncImage(url: store.imageURL(for: photo.src)) { phase in
+                if let image = phase.image {
+                    image.resizable().scaledToFit()
+                } else if phase.error != nil {
+                    Image(systemName: "photo")
+                        .font(.system(size: 40, weight: .light))
+                        .foregroundStyle(.white.opacity(0.4))
+                }
             }
         }
         .padding(12)
+    }
+
+    private func prefetch(around index: Int) {
+        for offset in [-1, 1] {
+            let target = index + offset
+            guard photos.indices.contains(target),
+                  let url = store.imageURL(for: photos[target].src) else { continue }
+            var request = URLRequest(url: url)
+            request.cachePolicy = .returnCacheDataElseLoad
+            URLSession.shared.dataTask(with: request).resume()
+        }
     }
 
     private func captionText(for photo: AlbumPhoto) -> String? {
@@ -687,21 +720,37 @@ struct PhotoViewerView: View {
     }
 }
 
+/// 相册缩略图：优先加载 /thumbs 下的小图，加载失败时回退原图。
+struct PhotoThumbnail: View {
+    let src: String
+    var contentMode: ContentMode = .fill
+
+    @EnvironmentObject private var store: BlogStore
+    @State private var useOriginal = false
+
+    var body: some View {
+        AsyncImage(url: useOriginal ? store.imageURL(for: src) : store.thumbnailURL(for: src)) { phase in
+            if let image = phase.image {
+                image.resizable().aspectRatio(contentMode: contentMode)
+            } else if phase.error != nil, !useOriginal {
+                Color.clear.onAppear { useOriginal = true }
+            }
+        }
+    }
+}
+
 private struct AlbumCover: View {
-    let url: URL?
+    let src: String?
     let scheme: ColorScheme
 
     var body: some View {
-        AsyncImage(url: url) { phase in
-            if let image = phase.image {
-                image.resizable().scaledToFill()
-            } else {
-                ZStack {
-                    Rectangle().fill(Theme.surface(scheme))
-                    Image(systemName: "photo")
-                        .font(.system(size: 18, weight: .light))
-                        .foregroundStyle(Theme.secondary(scheme))
-                }
+        ZStack {
+            Rectangle().fill(Theme.surface(scheme))
+            Image(systemName: "photo")
+                .font(.system(size: 18, weight: .light))
+                .foregroundStyle(Theme.secondary(scheme))
+            if let src {
+                PhotoThumbnail(src: src, contentMode: .fill)
             }
         }
         .frame(width: 64, height: 64)

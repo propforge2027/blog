@@ -8,7 +8,6 @@ struct NowView: View {
     @State private var info = NowInfo()
     @State private var homeDraft = ""
     @State private var showImporter = false
-    @State private var uploadingMusic = false
 
     var body: some View {
         NavigationStack {
@@ -27,40 +26,43 @@ struct NowView: View {
                 Section {
                     Picker("背景音乐", selection: $homeDraft) {
                         Text("不播放").tag("")
-                        ForEach(store.tracks) { track in
+                        ForEach(store.allTracks) { track in
                             Text(track.title).tag(track.id)
                         }
                     }
                     Button {
                         showImporter = true
                     } label: {
-                        if uploadingMusic {
-                            Label("正在上传…", systemImage: "arrow.up.circle")
-                        } else {
-                            Label("添加音乐文件", systemImage: "music.note.list")
+                        Label("添加音乐文件", systemImage: "music.note.list")
+                    }
+                    .disabled(store.busy)
+                    if !store.pendingTracks.isEmpty {
+                        ForEach(store.pendingTracks) { item in
+                            Label(item.title, systemImage: "waveform")
+                        }
+                        .onDelete { indexSet in
+                            let removed = indexSet.map { store.pendingTracks[$0].id }
+                            if removed.contains(homeDraft) { homeDraft = "" }
+                            store.removePendingTracks(ids: Set(removed))
                         }
                     }
-                    .disabled(store.busy || uploadingMusic)
                 } header: {
                     Text("网站音乐")
                 } footer: {
-                    Text("选中的音乐作为全站默认背景音乐；上传后约 1–2 分钟可播放。")
+                    Text("可一次选择多个文件，点「保存」后与 Now、背景音乐一起提交一次。左滑可移除待上传的文件。")
                 }
 
                 Section {
                     Button {
                         Task {
-                            if homeDraft != store.homeMusic {
-                                _ = await store.setHomeMusic(homeDraft)
-                            }
-                            _ = await store.saveNow(info)
+                            _ = await store.saveNow(info, homeMusic: homeDraft)
                         }
                     } label: {
                         Label("保存", systemImage: "checkmark.circle")
                     }
                     .disabled(store.busy)
                 } footer: {
-                    Text("保存后约 1–2 分钟首页生效。")
+                    Text("保存后约 1–2 分钟生效。")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -90,9 +92,9 @@ struct NowView: View {
             .fileImporter(
                 isPresented: $showImporter,
                 allowedContentTypes: [.audio],
-                allowsMultipleSelection: false
+                allowsMultipleSelection: true
             ) { result in
-                handleMusicFile(result)
+                handleMusicFiles(result)
             }
             .overlay {
                 if store.busy { BusyOverlay() }
@@ -101,23 +103,23 @@ struct NowView: View {
         }
     }
 
-    private func handleMusicFile(_ result: Result<[URL], Error>) {
+    private func handleMusicFiles(_ result: Result<[URL], Error>) {
         switch result {
         case .failure(let error):
             store.errorMessage = error.localizedDescription
         case .success(let urls):
-            guard let url = urls.first else { return }
-            let accessing = url.startAccessingSecurityScopedResource()
-            defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-            guard let data = try? Data(contentsOf: url) else {
-                store.errorMessage = "读取音频文件失败"
-                return
+            guard !urls.isEmpty else { return }
+            var uploads: [TrackUpload] = []
+            for url in urls {
+                let accessing = url.startAccessingSecurityScopedResource()
+                defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+                guard let data = try? Data(contentsOf: url) else {
+                    store.errorMessage = "读取「\(url.lastPathComponent)」失败"
+                    return
+                }
+                uploads.append(TrackUpload(data: data, fileName: url.lastPathComponent))
             }
-            uploadingMusic = true
-            Task {
-                _ = await store.uploadTrack(data: data, fileName: url.lastPathComponent)
-                uploadingMusic = false
-            }
+            _ = store.stageTracks(uploads)
         }
     }
 }

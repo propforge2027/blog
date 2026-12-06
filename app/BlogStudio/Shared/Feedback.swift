@@ -52,6 +52,8 @@ struct EmptyStateView: View {
     let icon: String
     let title: String
     let subtitle: String
+    var actionTitle: String? = nil
+    var action: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 14) {
@@ -68,6 +70,11 @@ struct EmptyStateView: View {
                 .foregroundStyle(Theme.secondary(scheme))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
+            if let actionTitle, let action {
+                Button(actionTitle, action: action)
+                    .buttonStyle(.bordered)
+                    .padding(.top, 4)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

@@ -11,9 +11,13 @@ final class BlogStore: ObservableObject {
     @Published var nowInfo = NowInfo()
     @Published var tracks: [Track] = []
     @Published var homeMusic = ""
+    /// 已选择、尚未提交的音乐文件，点「保存」时与 Now、背景音乐一起提交。
+    @Published var pendingTracks: [PendingTrack] = []
     @Published var albums: [Album] = []
     @Published var articlePhotos: [AlbumPhoto] = []
     @Published private(set) var albumsLoaded = false
+    /// 最近一次读取相册失败的原因，用于空状态里提示和重试。
+    @Published var albumsError: String?
     @Published var busy = false
     @Published var errorMessage: String?
     @Published var toast: String?
@@ -171,98 +175,42 @@ final class BlogStore: ObservableObject {
         }
     }
 
-    func uploadTrack(data: Data, fileName: String) async -> Bool {
-        guard let client else {
-            errorMessage = GitHubError.missingToken.localizedDescription
-            return false
-        }
-        guard !data.isEmpty else {
-            errorMessage = "音频文件是空的"
-            return false
-        }
-        let ext = (fileName as NSString).pathExtension.lowercased()
-        let supported = ["mp3", "m4a", "aac", "wav", "ogg", "oga", "flac", "opus"]
-        guard supported.contains(ext) else {
-            errorMessage = "暂不支持 .\(ext) 格式，请用 mp3、m4a、wav、ogg 或 flac"
-            return false
-        }
-
-        begin()
-        defer { end() }
-        do {
-            var name = Self.musicFileName(fileName)
-            var apiPath = Self.encodedRepoPath("static/music/\(name)")
-            if try await client.getFile(apiPath) != nil {
-                let formatter = DateFormatter()
-                formatter.locale = Locale(identifier: "en_US_POSIX")
-                formatter.dateFormat = "yyyyMMdd-HHmmss"
-                let suffix = String(UUID().uuidString.prefix(4)).lowercased()
-                let base = (name as NSString).deletingPathExtension
-                name = "\(base)-\(formatter.string(from: Date()))-\(suffix).\(ext)"
-                apiPath = Self.encodedRepoPath("static/music/\(name)")
-            }
-            _ = try await client.putFile(
-                path: apiPath,
-                data: data,
-                message: "music: 上传 \(name)",
-                sha: nil
-            )
-
-            let base = (name as NSString).deletingPathExtension
-            var id = base
-            var suffix = 2
-            while tracks.contains(where: { $0.id == id }) {
-                id = "\(base)-\(suffix)"
-                suffix += 1
-            }
-            let track = Track(id: id, title: base, src: "/music/\(name)")
-
-            guard let file = try await client.getFile("content/music.yaml") else {
-                errorMessage = "音频已上传，但 content/music.yaml 不存在"
-                return false
-            }
-            let content = YamlText.appendTrack(track, to: file.content)
-            _ = try await client.putFile(
-                path: "content/music.yaml",
-                data: Data(content.utf8),
-                message: "music: 添加《\(base)》",
-                sha: file.sha
-            )
-            await loadTracks()
-            toast = "已添加《\(base)》，约 1–2 分钟后可播放"
-            return true
-        } catch {
-            errorMessage = message(for: error)
-            return false
-        }
+    /// 库里已有的音乐 + 本次选中、还没提交的音乐，供背景音乐选择器使用。
+    var allTracks: [Track] {
+        tracks + pendingTracks.map { Track(id: $0.id, title: $0.title, src: "") }
     }
 
-    func setHomeMusic(_ id: String) async -> Bool {
-        guard let client else {
-            errorMessage = GitHubError.missingToken.localizedDescription
-            return false
-        }
-        begin()
-        defer { end() }
-        do {
-            guard let file = try await client.getFile("content/music.yaml") else {
-                errorMessage = "content/music.yaml 不存在"
+    /// 把选中的音乐暂存起来，等点「保存」时和其他改动一起提交。
+    func stageTracks(_ uploads: [TrackUpload]) -> Bool {
+        guard !uploads.isEmpty else { return false }
+        let supported = ["mp3", "m4a", "aac", "wav", "ogg", "oga", "flac", "opus"]
+        for upload in uploads {
+            let ext = (upload.fileName as NSString).pathExtension.lowercased()
+            guard supported.contains(ext) else {
+                errorMessage = "暂不支持 .\(ext) 格式，请用 mp3、m4a、wav、ogg 或 flac"
                 return false
             }
-            let content = YamlText.setHome(id, in: file.content)
-            _ = try await client.putFile(
-                path: "content/music.yaml",
-                data: Data(content.utf8),
-                message: id.isEmpty ? "music: 关闭网站背景音乐" : "music: 设置网站背景音乐",
-                sha: file.sha
-            )
-            homeMusic = id
-            toast = id.isEmpty ? "已关闭网站背景音乐" : "网站背景音乐已更新"
-            return true
-        } catch {
-            errorMessage = message(for: error)
-            return false
+            guard !upload.data.isEmpty else {
+                errorMessage = "「\(upload.fileName)」是空文件"
+                return false
+            }
         }
+        for upload in uploads {
+            let name = Self.musicFileName(upload.fileName)
+            let title = (name as NSString).deletingPathExtension
+            pendingTracks.append(PendingTrack(
+                id: "pending:\(UUID().uuidString)",
+                title: title,
+                fileName: upload.fileName,
+                data: upload.data
+            ))
+        }
+        toast = "已选择 \(uploads.count) 首音乐，点「保存」后一起上传"
+        return true
+    }
+
+    func removePendingTracks(ids: Set<String>) {
+        pendingTracks.removeAll { ids.contains($0.id) }
     }
 
     private static func musicFileName(_ original: String) -> String {
@@ -478,29 +426,96 @@ final class BlogStore: ObservableObject {
 
     // MARK: - Now
 
-    func saveNow(_ info: NowInfo) async -> Bool {
+    /// 保存 Now、背景音乐和新选中的音乐：所有改动合并为一次提交，只触发一次构建。
+    func saveNow(_ info: NowInfo, homeMusic selection: String) async -> Bool {
         guard let client else {
             errorMessage = GitHubError.missingToken.localizedDescription
             return false
         }
         begin()
         defer { end() }
-
-        var updated = info
-        updated.updated = PostDate.today()
         do {
-            let raw = nowRaw.isEmpty ? "updated: \"\"\n" : nowRaw
-            let content = YamlText.applyNow(updated, to: raw)
-            _ = try await client.putFile(
-                path: "content/now.yaml",
-                data: Data(content.utf8),
-                message: "now: 更新近况",
-                sha: nowSha.isEmpty ? nil : nowSha
+            guard let nowFile = try await client.getFile("content/now.yaml") else {
+                errorMessage = "content/now.yaml 不存在"
+                return false
+            }
+            guard let musicFile = try await client.getFile("content/music.yaml") else {
+                errorMessage = "content/music.yaml 不存在"
+                return false
+            }
+
+            var changes: [String: Data?] = [:]
+            var parts: [String] = []
+
+            var updated = info
+            updated.updated = PostDate.today()
+            let nowContent = YamlText.applyNow(updated, to: nowFile.content)
+            if nowContent != nowFile.content {
+                changes["content/now.yaml"] = Data(nowContent.utf8)
+                parts.append("更新近况")
+            }
+
+            var musicContent = musicFile.content
+            var parsed = YamlText.parseTracks(musicContent)
+            var resolvedHome = selection
+
+            if !pendingTracks.isEmpty {
+                let usedNames = Set(try await client.listDirectory("static/music").map(\.name))
+                var takenNames = usedNames
+                for pending in pendingTracks {
+                    var name = Self.musicFileName(pending.fileName)
+                    if takenNames.contains(name) {
+                        let formatter = DateFormatter()
+                        formatter.locale = Locale(identifier: "en_US_POSIX")
+                        formatter.dateFormat = "yyyyMMdd-HHmmss"
+                        let base = (name as NSString).deletingPathExtension
+                        let ext = (name as NSString).pathExtension
+                        let suffix = String(UUID().uuidString.prefix(4)).lowercased()
+                        name = "\(base)-\(formatter.string(from: Date()))-\(suffix).\(ext)"
+                    }
+                    takenNames.insert(name)
+                    changes["static/music/\(name)"] = pending.data
+
+                    let base = (name as NSString).deletingPathExtension
+                    var id = base
+                    var suffix = 2
+                    while parsed.contains(where: { $0.id == id }) {
+                        id = "\(base)-\(suffix)"
+                        suffix += 1
+                    }
+                    let track = Track(id: id, title: base, src: "/music/\(name)")
+                    musicContent = YamlText.appendTrack(track, to: musicContent)
+                    parsed.append(track)
+                    if selection == pending.id { resolvedHome = id }
+                }
+                parts.append("上传 \(pendingTracks.count) 首音乐")
+            }
+
+            if resolvedHome.hasPrefix("pending:") { resolvedHome = "" }
+            if resolvedHome != YamlText.parseHome(musicContent) {
+                musicContent = YamlText.setHome(resolvedHome, in: musicContent)
+                parts.append(resolvedHome.isEmpty ? "关闭背景音乐" : "更换背景音乐")
+            }
+            if musicContent != musicFile.content {
+                changes["content/music.yaml"] = Data(musicContent.utf8)
+            }
+
+            guard !changes.isEmpty else {
+                toast = "没有需要保存的改动"
+                return true
+            }
+
+            try await client.commitFiles(
+                changes,
+                message: "now: " + parts.joined(separator: "、")
             )
-            nowRaw = content
+
+            nowRaw = nowContent
             nowInfo = updated
-            await loadNow()
-            toast = "近况已更新"
+            homeMusic = resolvedHome
+            pendingTracks = []
+            await loadTracks()
+            toast = "已保存，约 1–2 分钟后生效"
             return true
         } catch {
             errorMessage = message(for: error)
@@ -576,8 +591,10 @@ final class BlogStore: ObservableObject {
                 albums = []
             }
             albumsLoaded = true
+            albumsError = nil
         } catch {
-            errorMessage = message(for: error)
+            albumsError = message(for: error)
+            errorMessage = albumsError
         }
     }
 
@@ -606,7 +623,6 @@ final class BlogStore: ObservableObject {
         }
         photos.sort { $0.date > $1.date }
         articlePhotos = photos
-        albumsLoaded = true
     }
 
     func createAlbum(title: String, albumID: String, description: String) async -> Bool {
@@ -868,7 +884,27 @@ final class BlogStore: ObservableObject {
 
     func imageURL(for src: String) -> URL? {
         let relative = src.hasPrefix("/") ? String(src.dropFirst()) : src
-        let encoded = relative.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? relative
+        return siteURL(for: relative)
+    }
+
+    /// 网格/封面用的小图：构建时由 scripts/thumbnails.sh 生成到 /thumbs，路径与 /img 一一对应。
+    func thumbnailURL(for src: String) -> URL? {
+        guard src.hasPrefix("/img/") else { return imageURL(for: src) }
+        let relative = String(src.dropFirst("/img/".count))
+        let base = (relative as NSString).deletingPathExtension
+        return siteURL(for: "thumbs/\(base).jpg")
+    }
+
+    /// 大图查看用的中等尺寸：构建时生成到 /previews，比原图小很多，手机上足够清晰。
+    func previewURL(for src: String) -> URL? {
+        guard src.hasPrefix("/img/") else { return imageURL(for: src) }
+        let relative = String(src.dropFirst("/img/".count))
+        let base = (relative as NSString).deletingPathExtension
+        return siteURL(for: "previews/\(base).jpg")
+    }
+
+    private func siteURL(for relativePath: String) -> URL? {
+        let encoded = relativePath.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? relativePath
         return URL(string: "https://\(settings.owner).github.io/\(settings.repo)/\(encoded)")
     }
 

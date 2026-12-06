@@ -32,6 +32,13 @@ jobs:
         with:
           hugo-version: "0.171.0"
 
+      - name: Generate thumbnails
+        run: |
+          if ! command -v magick >/dev/null && ! command -v convert >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          fi
+          bash scripts/thumbnails.sh
+
       - name: Build
         run: hugo --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
 

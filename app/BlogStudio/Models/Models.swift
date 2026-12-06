@@ -54,6 +54,20 @@ struct PhotoUpload {
     let fileExtension: String
 }
 
+/// 上传音乐时携带的原始字节与原始文件名。
+struct TrackUpload {
+    let data: Data
+    let fileName: String
+}
+
+/// 已选中、等待随「保存」一起提交的音乐文件。
+struct PendingTrack: Identifiable {
+    let id: String
+    let title: String
+    let fileName: String
+    let data: Data
+}
+
 struct NowInfo: Codable, Equatable {
     var updated = ""
     var listening = ""

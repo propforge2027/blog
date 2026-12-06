@@ -252,11 +252,10 @@ private struct AlbumPhotoPickerView: View {
                             }
                         } label: {
                             HStack(spacing: 12) {
-                                AsyncImage(url: coverURL(album)) { phase in
-                                    if let image = phase.image {
-                                        image.resizable().scaledToFill()
-                                    } else {
-                                        Rectangle().fill(Theme.surface(scheme))
+                                ZStack {
+                                    Rectangle().fill(Theme.surface(scheme))
+                                    if let src = album.photos.max(by: { $0.date < $1.date })?.src {
+                                        PhotoThumbnail(src: src, contentMode: .fill)
                                     }
                                 }
                                 .frame(width: 44, height: 44)
@@ -295,10 +294,6 @@ private struct AlbumPhotoPickerView: View {
         }
     }
 
-    private func coverURL(_ album: Album) -> URL? {
-        guard let photo = album.photos.max(by: { $0.date < $1.date }) else { return nil }
-        return store.imageURL(for: photo.src)
-    }
 }
 
 private struct AlbumPhotoGrid: View {
@@ -331,12 +326,8 @@ private struct AlbumPhotoGrid: View {
                             Rectangle()
                                 .fill(Theme.surface(scheme))
                                 .overlay {
-                                    AsyncImage(url: store.imageURL(for: photo.src)) { phase in
-                                        if let image = phase.image {
-                                            image.resizable().scaledToFill()
-                                        }
-                                    }
-                                    .clipped()
+                                    PhotoThumbnail(src: photo.src, contentMode: .fill)
+                                        .clipped()
                                 }
                                 .aspectRatio(1, contentMode: .fit)
                                 .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))

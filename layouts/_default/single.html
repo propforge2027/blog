@@ -29,9 +29,14 @@
   </header>
 
   {{ if strings.Contains .TableOfContents "<li>" }}
+  {{ $toc := replaceRE ` id="TableOfContents"` "" .TableOfContents }}
+  <aside class="toc-side" aria-label="目录">
+    <p class="toc-title" data-i18n="toc">目录</p>
+    {{ $toc | safeHTML }}
+  </aside>
   <details class="toc">
     <summary data-i18n="toc">目录</summary>
-    {{ .TableOfContents }}
+    {{ $toc | safeHTML }}
   </details>
   {{ end }}
 

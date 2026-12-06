@@ -1,0 +1,10 @@
+{{- /* 返回图片地址：thumb 为真且存在缩略图时用缩略图，否则回退原图。 */ -}}
+{{- $out := .src -}}
+{{- if and .thumb (hasPrefix $out "/img/") -}}
+  {{- $rel := strings.TrimPrefix "/img/" $out -}}
+  {{- $thumbRel := printf "thumbs/%s" (replaceRE `\.[^.]+$` ".jpg" $rel) -}}
+  {{- if os.FileExists (printf "static/%s" $thumbRel) -}}
+    {{- $out = printf "/%s" $thumbRel -}}
+  {{- end -}}
+{{- end -}}
+{{- return (strings.TrimPrefix "/" $out | relURL) -}}

@@ -1,6 +1,8 @@
 /public/
 /resources/
 .hugo_build.lock
+static/thumbs/
+static/previews/
 .screenshots/
 .trae-html-share-packages/
 .DS_Store

@@ -76,6 +76,25 @@
     if (target) target.classList.add('note-hit');
   }
 
+  function bindAnchors() {
+    if (window.__anchorBound) return;
+    window.__anchorBound = true;
+    document.addEventListener('click', function (event) {
+      var link = event.target.closest && event.target.closest('a[href^="#"]');
+      if (!link) return;
+      var href = link.getAttribute('href');
+      if (!href || href === '#') return;
+      var id;
+      try { id = decodeURIComponent(href.slice(1)); } catch (e) { id = href.slice(1); }
+      var target = document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      event.stopPropagation();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      history.pushState(null, '', href);
+    }, true);
+  }
+
   function init() {
     applyTheme();
 
@@ -93,11 +112,14 @@
     tickClock();
     enhanceCode();
     bindScroll();
+    bindAnchors();
     highlightNote();
 
     var progress = document.getElementById('progress');
     if (progress) progress.style.width = '0%';
   }
+
+  bindAnchors();
 
   if (window.Turbo) document.addEventListener('turbo:load', init);
   else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

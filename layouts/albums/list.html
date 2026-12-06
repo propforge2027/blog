@@ -69,7 +69,7 @@
         {{ with index .photos 0 }}{{ $cover = .src }}{{ end }}
         <button type="button" class="album-card" data-album-card="{{ .id }}">
           <span class="album-cover">
-            {{ with $cover }}<img src="{{ strings.TrimPrefix "/" . | relURL }}" alt="" loading="lazy">{{ end }}
+            {{ with $cover }}<img src="{{ partial "image-src.html" (dict "src" . "thumb" true) }}" alt="" loading="lazy" decoding="async">{{ end }}
           </span>
           <span class="album-info">
             <span class="album-name"{{ with .i18n }} data-i18n="{{ . }}"{{ end }}>{{ .title }}</span>
@@ -109,7 +109,7 @@
           data-full="{{ strings.TrimPrefix "/" .src | relURL }}"
           data-caption="{{ .caption | default "" }}"
           data-date="{{ if .date }}{{ (time.AsTime .date).Format "01.02" }}{{ end }}">
-          <img src="{{ strings.TrimPrefix "/" .src | relURL }}" alt="{{ .caption | default "" }}" loading="lazy">
+          <img src="{{ partial "image-src.html" (dict "src" .src "thumb" true) }}" alt="{{ .caption | default "" }}" loading="lazy" decoding="async">
         </button>
       </li>
     {{ end }}
