@@ -671,19 +671,21 @@ struct PhotoViewerView: View {
     private func page(_ photo: AlbumPhoto) -> some View {
         ZStack {
             ProgressView().tint(.white)
-            // 先显示 1600px 预览，原图加载完成后覆盖，避免空白等待。
+            // 直接看 1600px 预览图，手机上足够清晰，不再等几 MB 的原图；
+            // 预览图缺失时（刚上传还没构建）才回退原图。
             AsyncImage(url: store.previewURL(for: photo.src)) { phase in
                 if let image = phase.image {
                     image.resizable().scaledToFit()
-                }
-            }
-            AsyncImage(url: store.imageURL(for: photo.src)) { phase in
-                if let image = phase.image {
-                    image.resizable().scaledToFit()
                 } else if phase.error != nil {
-                    Image(systemName: "photo")
-                        .font(.system(size: 40, weight: .light))
-                        .foregroundStyle(.white.opacity(0.4))
+                    AsyncImage(url: store.imageURL(for: photo.src)) { fallback in
+                        if let image = fallback.image {
+                            image.resizable().scaledToFit()
+                        } else if fallback.error != nil {
+                            Image(systemName: "photo")
+                                .font(.system(size: 40, weight: .light))
+                                .foregroundStyle(.white.opacity(0.4))
+                        }
+                    }
                 }
             }
         }

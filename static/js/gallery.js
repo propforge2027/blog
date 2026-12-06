@@ -45,7 +45,11 @@
   }
 
   function ensureLightbox() {
-    if (lightbox) return;
+    // Turbo 换页会整个替换 <body>，之前创建的灯箱会变成游离节点，需要重新挂到新 body 上
+    if (lightbox && document.body.contains(lightbox)) return;
+    lightbox = null;
+    lbImg = null;
+    lbCap = null;
     lightbox = document.createElement('div');
     lightbox.className = 'lightbox';
     lightbox.hidden = true;
@@ -101,6 +105,7 @@
   }
 
   function openLightbox(shot) {
+    ensureLightbox();
     var panel = shot.closest('[data-album-panel]');
     if (!panel) return;
     photos = Array.prototype.slice.call(panel.querySelectorAll('[data-photo]'));
@@ -136,7 +141,8 @@
   }
 
   function bind() {
-    ensureLightbox();
+    if (window.__galleryBound) return;
+    window.__galleryBound = true;
 
     document.addEventListener('click', function (event) {
       var el = root();
@@ -168,11 +174,20 @@
 
     window.addEventListener('hashchange', syncRoute);
     document.addEventListener('turbo:before-render', closeLightbox);
+  }
 
+  // 每次 Turbo 换页后重新挂载灯箱并同步路由；没有相册根节点时直接关闭。
+  function boot() {
+    if (!root()) {
+      closeLightbox();
+      return;
+    }
+    ensureLightbox();
     syncRoute();
   }
 
-  document.addEventListener('turbo:load', syncRoute);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
-  else bind();
+  bind();
+  document.addEventListener('turbo:load', boot);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
