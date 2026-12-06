@@ -17,6 +17,12 @@ tracks:
   - id: "翻牡丹亭外"
     title: "翻牡丹亭外"
     src: "/music/翻牡丹亭外.mp3"
+  - id: "背包"
+    title: "背包"
+    src: "/music/背包.mp3"
+  - id: "其实你不懂我的心"
+    title: "其实你不懂我的心"
+    src: "/music/其实你不懂我的心.mp3"
 #   - id: rain
 #     title: Rain on the Window
 #     src: /music/rain.mp3
