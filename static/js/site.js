@@ -110,6 +110,20 @@
     }, true);
   }
 
+  function guardImages() {
+    if (window.__imgGuardBound) return;
+    window.__imgGuardBound = true;
+    function onImage(event) {
+      return event.target && event.target.closest && event.target.closest('img');
+    }
+    document.addEventListener('contextmenu', function (event) {
+      if (onImage(event)) event.preventDefault();
+    });
+    document.addEventListener('dragstart', function (event) {
+      if (onImage(event)) event.preventDefault();
+    });
+  }
+
   function init() {
     applyTheme();
 
@@ -137,6 +151,7 @@
   }
 
   bindAnchors();
+  guardImages();
 
   if (window.Turbo) document.addEventListener('turbo:load', init);
   else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

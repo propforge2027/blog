@@ -18,7 +18,37 @@
   {{ $titleEn = printf "%s · %s" $nameEn $authorEn }}
 {{ end }}
 <title data-title-zh="{{ $titleZh }}" data-title-en="{{ $titleEn }}">{{ $titleZh }}</title>
-<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
+{{ $desc := site.Params.description }}
+{{ with .Description }}{{ $desc = . }}{{ else }}{{ with .Params.summary }}{{ $desc = . }}{{ end }}{{ end }}
+{{ $ogTitle := site.Title }}
+{{ if not .IsHome }}{{ $ogTitle = .Title }}{{ end }}
+{{ $ogType := "website" }}
+{{ if and .IsPage (eq .Section "posts") }}{{ $ogType = "article" }}{{ end }}
+{{ $ogImage := (.Params.image | default site.Params.ogImage | default "og/share.jpg") | absURL }}
+<meta name="description" content="{{ $desc }}">
+<meta name="robots" content="noimageindex">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:type" content="{{ $ogType }}">
+<meta property="og:title" content="{{ $ogTitle }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:image" content="{{ $ogImage }}">
+{{- if eq $ogType "article" }}
+<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}">
+<meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}">
+{{- range .Params.tags }}
+<meta property="article:tag" content="{{ . }}">
+{{- end }}
+{{- end }}
+{{- if .IsHome }}
+{{- $ld := dict "@context" "https://schema.org" "@type" "WebSite" "name" site.Title "alternateName" (site.Params.titleEn | default "Shengyu") "url" site.Home.Permalink "description" site.Params.description "inLanguage" "zh-CN" }}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- else if and .IsPage (eq .Section "posts") }}
+{{- $ld := dict "@context" "https://schema.org" "@type" "BlogPosting" "headline" .Title "description" $desc "datePublished" (.Date.Format "2006-01-02T15:04:05-07:00") "dateModified" (.Lastmod.Format "2006-01-02T15:04:05-07:00") "url" .Permalink "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink) "image" (slice $ogImage) "inLanguage" "zh-CN" "author" (dict "@type" "Person" "name" (site.Params.author | default "Shengyu") "url" site.Home.Permalink) }}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- end }}
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32.png" | relURL }}">
 <link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16.png" | relURL }}">

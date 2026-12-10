@@ -39,6 +39,16 @@ jobs:
           fi
           bash scripts/thumbnails.sh
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Watermark large images
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check pillow
+          python3 scripts/watermark.py
+
       - name: Build
         run: hugo --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
 
