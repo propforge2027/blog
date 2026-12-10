@@ -350,7 +350,7 @@ final class BlogStore: ObservableObject {
 
     // MARK: - 碎念
 
-    func addNote(text: String, lang: String, place: String) async -> Bool {
+    func addNote(text: String, lang: String, place: String, images: [PhotoUpload] = []) async -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             errorMessage = "内容不能为空"
@@ -365,25 +365,35 @@ final class BlogStore: ObservableObject {
 
         let today = PostDate.today()
         let time = PostDate.nowTime()
+
+        var changes: [String: Data?] = [:]
+        var sources: [String] = []
+        for upload in images {
+            let name = Self.imageName(extension: upload.fileExtension)
+            changes["static/img/notes/\(name)"] = upload.data
+            sources.append("/img/notes/\(name)")
+        }
+
         let content = YamlText.prependNote(
             date: today,
             time: time,
             lang: lang,
             place: place,
             text: trimmed,
+            images: sources,
             to: notesRaw
         )
+        changes["content/notes/notes.yaml"] = Data(content.utf8)
+
         do {
-            _ = try await client.putFile(
-                path: "content/notes/notes.yaml",
-                data: Data(content.utf8),
-                message: "note: \(today) \(time)",
-                sha: notesSha.isEmpty ? nil : notesSha
-            )
+            let message = sources.isEmpty
+                ? "note: \(today) \(time)"
+                : "note: \(today) \(time)（\(sources.count) 张图）"
+            try await client.commitFiles(changes, message: message)
             notesRaw = content
             notes = YamlText.parseNotes(content)
             await loadNotes()
-            toast = "碎念已发布"
+            toast = sources.isEmpty ? "碎念已发布" : "碎念和 \(sources.count) 张图片已发布"
             return true
         } catch {
             errorMessage = message(for: error)
@@ -566,13 +576,40 @@ final class BlogStore: ObservableObject {
         )
     }
 
+    /// 「碎念的照片」由碎念配图自动汇总，只读。
+    var noteAlbum: Album {
+        var photos: [AlbumPhoto] = []
+        var seen = Set<String>()
+        for note in notes {
+            for src in note.images where !seen.contains(src) {
+                seen.insert(src)
+                photos.append(AlbumPhoto(
+                    src: src,
+                    date: note.date,
+                    caption: String(note.text.prefix(24))
+                ))
+            }
+        }
+        return Album(
+            id: "note-photos",
+            title: "碎念的照片",
+            description: "碎念里用到的照片，自动汇总在这里。",
+            photos: photos,
+            isReadOnly: true
+        )
+    }
+
     var allAlbums: [Album] {
-        (articlePhotos.isEmpty ? [] : [articleAlbum]) + albums
+        var result: [Album] = []
+        if !articlePhotos.isEmpty { result.append(articleAlbum) }
+        if !noteAlbum.photos.isEmpty { result.append(noteAlbum) }
+        return result + albums
     }
 
     func refreshAlbums() async {
         guard isConfigured else { return }
         await loadAlbums()
+        if notes.isEmpty { await loadNotes() }
         await loadArticlePhotos()
     }
 

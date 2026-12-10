@@ -22,6 +22,17 @@
 {{ end }}
 {{ $auto = sort $auto "date" "desc" }}
 
+{{ $notePhotos := slice }}
+{{ with os.ReadFile "content/notes/notes.yaml" }}
+  {{ range . | transform.Unmarshal }}
+    {{ $noteDate := .date }}
+    {{ range .images }}
+      {{ $notePhotos = $notePhotos | append (dict "src" . "date" $noteDate "caption" "") }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ $notePhotos = sort $notePhotos "date" "desc" }}
+
 {{ $albums := slice }}
 {{ if gt (len $auto) 0 }}
   {{ $albums = $albums | append (dict
@@ -31,6 +42,16 @@
     "description" "文章里用到的图片，自动汇总在这里。"
     "i18nDesc" "albums.articlePhotosDesc"
     "photos" $auto) }}
+{{ end }}
+
+{{ if gt (len $notePhotos) 0 }}
+  {{ $albums = $albums | append (dict
+    "id" "note-photos"
+    "title" "碎念的照片"
+    "i18n" "albums.notePhotos"
+    "description" "碎念里用到的照片，自动汇总在这里。"
+    "i18nDesc" "albums.notePhotosDesc"
+    "photos" $notePhotos) }}
 {{ end }}
 
 {{ $data := dict }}

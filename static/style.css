@@ -1025,3 +1025,30 @@ img { display: block; max-width: 100%; }
 @media print {
   .toc, .toc-side { display: none; }
 }
+
+/* ---------- 碎念配图 ---------- */
+.note-photos {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 384px;
+}
+.note-photos-1 { grid-template-columns: minmax(0, 220px); }
+.note-photos-2,
+.note-photos-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 300px; }
+.note-photo {
+  padding: 0; border: 0; cursor: zoom-in;
+  background: var(--line-soft);
+  border-radius: 4px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+}
+.note-photos-1 .note-photo { aspect-ratio: 4 / 3; }
+.note-photo img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: opacity .15s;
+}
+.note-photo:hover img { opacity: .88; }
+.note-photo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

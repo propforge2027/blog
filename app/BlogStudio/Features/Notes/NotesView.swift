@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import PhotosUI
 
 struct NotesView: View {
     @EnvironmentObject private var store: BlogStore
@@ -8,6 +9,13 @@ struct NotesView: View {
     @State private var composing = false
     @State private var deleteTarget: NoteItem?
     @State private var showDeleteConfirm = false
+    @State private var viewer: NoteViewerTarget?
+
+    private struct NoteViewerTarget: Identifiable {
+        let id = UUID()
+        let photos: [AlbumPhoto]
+        let index: Int
+    }
 
     var body: some View {
         NavigationStack {
@@ -63,6 +71,9 @@ struct NotesView: View {
             }
             .sheet(isPresented: $composing) {
                 NoteComposerView()
+            }
+            .sheet(item: $viewer) { target in
+                PhotoViewerView(photos: target.photos, initialIndex: target.index, canDelete: false)
             }
             .confirmationDialog(
                 "删除这条碎念？",
@@ -153,10 +164,39 @@ struct NotesView: View {
                         .foregroundStyle(Theme.secondary(scheme))
                     }
                 }
+                if !note.images.isEmpty {
+                    notePhotoGrid(note)
+                        .padding(.top, 4)
+                }
             }
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
+    }
+
+    /// 碎念配图：单张稍大，多张按三列九宫格排列。
+    private func notePhotoGrid(_ note: NoteItem) -> some View {
+        let photos = note.images.map { AlbumPhoto(src: $0, date: note.date, caption: "") }
+        let isSingle = photos.count == 1
+        let columns = Array(
+            repeating: GridItem(.flexible(), spacing: 4),
+            count: isSingle ? 1 : 3
+        )
+        return LazyVGrid(columns: columns, spacing: 4) {
+            ForEach(Array(photos.enumerated()), id: \.offset) { offset, photo in
+                Button {
+                    viewer = NoteViewerTarget(photos: photos, index: offset)
+                } label: {
+                    PhotoThumbnail(src: photo.src, contentMode: .fill)
+                        .frame(height: isSingle ? 140 : 68)
+                        .frame(maxWidth: .infinity)
+                        .clipped()
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: isSingle ? 190 : 220, alignment: .leading)
     }
 
     private func dayLabel(_ raw: String) -> String {
@@ -181,6 +221,9 @@ struct NoteComposerView: View {
     @State private var place = ""
     @State private var autoFilledPlace = false
     @StateObject private var locator = LocationProvider()
+    @State private var pickerItems: [PhotosPickerItem] = []
+    @State private var images: [PhotoUpload] = []
+    @State private var loadingImages = false
 
     var body: some View {
         NavigationStack {
@@ -193,6 +236,34 @@ struct NoteComposerView: View {
                     Text("内容 · \(text.count) 字")
                 } footer: {
                     Text("新碎念会插到 notes.yaml 最上面，提交后约 1–2 分钟上线。")
+                }
+
+                Section {
+                    if !images.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(Array(images.enumerated()), id: \.offset) { offset, upload in
+                                    imageCell(upload, at: offset)
+                                }
+                            }
+                            .padding(.vertical, 2)
+                        }
+                    }
+                    PhotosPicker(
+                        selection: $pickerItems,
+                        maxSelectionCount: max(1, 9 - images.count),
+                        matching: .images
+                    ) {
+                        Label(images.isEmpty ? "添加图片" : "继续添加", systemImage: "photo.on.rectangle")
+                    }
+                    .disabled(images.count >= 9 || loadingImages)
+                    if loadingImages {
+                        ProgressView()
+                    }
+                } header: {
+                    Text("图片 · \(images.count)/9")
+                } footer: {
+                    Text("最多 9 张，和碎念一起一次提交。")
                 }
 
                 Section {
@@ -241,12 +312,15 @@ struct NoteComposerView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("发布") {
                         Task {
-                            if await store.addNote(text: text, lang: lang, place: place) {
+                            if await store.addNote(text: text, lang: lang, place: place, images: images) {
                                 dismiss()
                             }
                         }
                     }
-                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.busy)
+                    .disabled(
+                        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        || store.busy || loadingImages
+                    )
                 }
             }
             .overlay {
@@ -262,7 +336,61 @@ struct NoteComposerView: View {
                     autoFilledPlace = true
                 }
             }
+            .onChange(of: pickerItems) { _, items in
+                loadPicked(items)
+            }
             .storeFeedback()
         }
+    }
+
+    private func imageCell(_ upload: PhotoUpload, at offset: Int) -> some View {
+        ZStack(alignment: .topTrailing) {
+            Group {
+                if let ui = UIImage(data: upload.data) {
+                    Image(uiImage: ui).resizable().scaledToFill()
+                } else {
+                    Theme.surface(scheme)
+                }
+            }
+            .frame(width: 74, height: 74)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+            Button {
+                images.remove(at: offset)
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 16))
+                    .foregroundStyle(.white, .black.opacity(0.5))
+            }
+            .padding(3)
+        }
+    }
+
+    @MainActor
+    private func loadPicked(_ items: [PhotosPickerItem]) {
+        guard !items.isEmpty else { return }
+        loadingImages = true
+        Task {
+            var loaded: [PhotoUpload] = []
+            for item in items {
+                guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
+                loaded.append(PhotoUpload(data: data, fileExtension: photoExtension(for: item, data: data)))
+            }
+            let room = max(0, 9 - images.count)
+            images.append(contentsOf: loaded.prefix(room))
+            pickerItems = []
+            loadingImages = false
+        }
+    }
+
+    private func photoExtension(for item: PhotosPickerItem, data: Data) -> String {
+        if let type = item.supportedContentTypes.first(where: { $0.conforms(to: .image) }) {
+            if type.conforms(to: .heic) { return "heic" }
+            if type.conforms(to: .png) { return "png" }
+            if type.conforms(to: .jpeg) { return "jpg" }
+        }
+        if data.starts(with: [0xFF, 0xD8, 0xFF]) { return "jpg" }
+        if data.starts(with: [0x89, 0x50, 0x4E, 0x47]) { return "png" }
+        return "jpg"
     }
 }

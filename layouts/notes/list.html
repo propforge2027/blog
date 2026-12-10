@@ -24,6 +24,7 @@
         {{ with .place }}<span class="note-place"><span class="pin">📍</span>{{ . }}</span>{{ end }}
       </div>
       <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
+      {{ partial "note-images.html" .images }}
     </li>
   {{ end }}
   {{ if ne $prev "" }}</ul>{{ end }}

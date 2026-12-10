@@ -25,6 +25,7 @@ enum YamlText {
             var lang = "zh"
             var place = ""
             var text = ""
+            var images: [String] = []
             var index = 0
 
             while index < block.count {
@@ -64,6 +65,7 @@ enum YamlText {
                                 continue
                             }
                             if candidate.hasPrefix(" ") || candidate.hasPrefix("\t") {
+                                if candidate.trimmingCharacters(in: .whitespaces).hasPrefix("images:") { break }
                                 blockLines.append(candidate)
                                 cursor += 1
                                 continue
@@ -87,6 +89,17 @@ enum YamlText {
                         text = FrontMatter.unquote(value)
                         index += 1
                     }
+                case "images":
+                    var cursor = index + 1
+                    var list: [String] = []
+                    while cursor < block.count {
+                        let candidate = block[cursor].trimmingCharacters(in: .whitespaces)
+                        guard candidate.hasPrefix("- ") else { break }
+                        list.append(FrontMatter.unquote(String(candidate.dropFirst(2))))
+                        cursor += 1
+                    }
+                    images = list
+                    index = cursor
                 default:
                     index += 1
                 }
@@ -100,6 +113,7 @@ enum YamlText {
                 lang: lang,
                 place: place,
                 text: text,
+                images: images,
                 lineRange: start..<end
             ))
         }
@@ -112,6 +126,7 @@ enum YamlText {
         lang: String,
         place: String,
         text: String,
+        images: [String] = [],
         to content: String
     ) -> String {
         var entry = "- date: \(FrontMatter.quote(date))\n"
@@ -124,6 +139,12 @@ enum YamlText {
             entry += "  place: \(FrontMatter.quote(trimmedPlace))\n"
         }
         entry += "  text: \(FrontMatter.quote(text))\n"
+        if !images.isEmpty {
+            entry += "  images:\n"
+            for src in images {
+                entry += "    - \(FrontMatter.quote(src))\n"
+            }
+        }
 
         if content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return entry }
         var normalized = content

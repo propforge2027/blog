@@ -1,0 +1,10 @@
+{{- /* 碎念配图：九宫格缩略图，点击由 gallery.js 打开大图。 */ -}}
+{{- with . }}
+<div class="note-photos note-photos-{{ len . }}" data-note-gallery>
+  {{- range . }}
+  <button type="button" class="note-photo" data-full="{{ strings.TrimPrefix "/" . | relURL }}">
+    <img src="{{ partial "image-src.html" (dict "src" . "thumb" true) }}" alt="" loading="lazy" decoding="async">
+  </button>
+  {{- end }}
+</div>
+{{- end }}

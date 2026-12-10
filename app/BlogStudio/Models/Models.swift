@@ -27,6 +27,8 @@ struct NoteItem: Identifiable, Hashable {
     var lang: String
     var place: String
     var text: String
+    /// 配图，仓库内路径，如 /img/notes/xxx.jpg
+    var images: [String] = []
     /// 在 notes.yaml 中所占的行区间（0 基，不含末尾）
     var lineRange: Range<Int>?
 }

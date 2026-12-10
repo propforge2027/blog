@@ -106,9 +106,10 @@
 
   function openLightbox(shot) {
     ensureLightbox();
-    var panel = shot.closest('[data-album-panel]');
-    if (!panel) return;
-    photos = Array.prototype.slice.call(panel.querySelectorAll('[data-photo]'));
+    // 相册里的照片和碎念九宫格共用灯箱，各自在一组内左右切换
+    var group = shot.closest('[data-album-panel]') || shot.closest('[data-note-gallery]');
+    if (!group) return;
+    photos = Array.prototype.slice.call(group.querySelectorAll('[data-full]'));
     index = photos.indexOf(shot);
     if (index < 0) index = 0;
     renderPhoto();
@@ -145,24 +146,25 @@
     window.__galleryBound = true;
 
     document.addEventListener('click', function (event) {
+      if (!event.target || !event.target.closest) return;
       var el = root();
-      if (!el || !event.target || !event.target.closest) return;
+      if (el) {
+        var card = event.target.closest('[data-album-card]');
+        if (card && el.contains(card)) {
+          showAlbum(card.getAttribute('data-album-card'), true);
+          return;
+        }
 
-      var card = event.target.closest('[data-album-card]');
-      if (card && el.contains(card)) {
-        showAlbum(card.getAttribute('data-album-card'), true);
-        return;
+        var back = event.target.closest('[data-album-back]');
+        if (back && el.contains(back)) {
+          event.preventDefault();
+          showOverview(true);
+          return;
+        }
       }
 
-      var back = event.target.closest('[data-album-back]');
-      if (back && el.contains(back)) {
-        event.preventDefault();
-        showOverview(true);
-        return;
-      }
-
-      var shot = event.target.closest('[data-photo]');
-      if (shot && el.contains(shot)) openLightbox(shot);
+      var shot = event.target.closest('[data-full]');
+      if (shot && !(lightbox && lightbox.contains(shot))) openLightbox(shot);
     });
 
     document.addEventListener('keydown', function (event) {
@@ -176,14 +178,14 @@
     document.addEventListener('turbo:before-render', closeLightbox);
   }
 
-  // 每次 Turbo 换页后重新挂载灯箱并同步路由；没有相册根节点时直接关闭。
+  // 每次 Turbo 换页后重新挂载灯箱并同步路由；相册页额外同步相册路由。
   function boot() {
-    if (!root()) {
+    if (!root() && !document.querySelector('[data-note-gallery]')) {
       closeLightbox();
       return;
     }
     ensureLightbox();
-    syncRoute();
+    if (root()) syncRoute();
   }
 
   bind();

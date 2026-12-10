@@ -35,6 +35,8 @@ footer.home: ← 回到首页
 albums.title: 相册
 albums.articlePhotos: 文章的照片
 albums.articlePhotosDesc: 文章里用到的图片，自动汇总在这里。
+albums.notePhotos: 碎念的照片
+albums.notePhotosDesc: 碎念里用到的照片，自动汇总在这里。
 albums.back: ← 全部相册
 albums.unit: 张
 albums.unitAlbums: 本

@@ -59,6 +59,7 @@
       <li>
         <time>{{ (time.AsTime .date).Format "01.02" }}</time>
         <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
+        {{ partial "note-images.html" .images }}
       </li>
       {{ end }}
     </ul>
