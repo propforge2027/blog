@@ -52,6 +52,32 @@ jobs:
       - name: Build
         run: hugo --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
 
+      - name: Ping IndexNow
+        continue-on-error: true
+        run: |
+          KEY=$(ls static | grep -E '^[0-9a-f]{32}\.txt$' | head -1 | sed 's/\.txt$//')
+          if [ -z "$KEY" ]; then echo "no IndexNow key"; exit 0; fi
+          python3 - "$KEY" <<'PY'
+          import json, re, sys, urllib.request
+
+          key = sys.argv[1]
+          xml = open("public/sitemap.xml", encoding="utf-8").read()
+          urls = re.findall(r"<loc>([^<]+)</loc>", xml)[:500]
+          body = json.dumps({
+              "host": "propforge2027.github.io",
+              "key": key,
+              "keyLocation": f"https://propforge2027.github.io/blog/{key}.txt",
+              "urlList": urls,
+          }).encode()
+          req = urllib.request.Request(
+              "https://api.indexnow.org/indexnow",
+              data=body,
+              headers={"Content-Type": "application/json; charset=utf-8"},
+          )
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              print("IndexNow:", resp.status, len(urls), "urls")
+          PY
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
