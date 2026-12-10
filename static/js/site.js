@@ -76,6 +76,21 @@
     if (target) target.classList.add('note-hit');
   }
 
+  function alignToc() {
+    var toc = document.querySelector('.toc-side');
+    var title = document.querySelector('.post-head h1');
+    if (!toc || !title) return;
+    if (window.scrollY > 10) return;
+    var top = Math.round(title.getBoundingClientRect().top);
+    if (top > 40) toc.style.top = top + 'px';
+  }
+
+  function bindResize() {
+    if (window.__resizeBound) return;
+    window.__resizeBound = true;
+    window.addEventListener('resize', alignToc, { passive: true });
+  }
+
   function bindAnchors() {
     if (window.__anchorBound) return;
     window.__anchorBound = true;
@@ -113,6 +128,8 @@
     enhanceCode();
     bindScroll();
     bindAnchors();
+    bindResize();
+    alignToc();
     highlightNote();
 
     var progress = document.getElementById('progress');

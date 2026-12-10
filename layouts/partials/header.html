@@ -2,7 +2,7 @@
   <div class="top-inner">
     <a class="brand" href="{{ site.Home.RelPermalink }}">胜屿<em>Shengyu</em></a>
     <nav class="nav">
-      <a href="{{ "posts/" | relURL }}"{{ if or .IsHome (eq .Section "posts") }} class="active"{{ end }} data-i18n="nav.writing">文章</a>
+      <a href="{{ "posts/" | relURL }}"{{ if eq .Section "posts" }} class="active"{{ end }} data-i18n="nav.writing">文章</a>
       <a href="{{ "notes/" | relURL }}"{{ if eq .Section "notes" }} class="active"{{ end }} data-i18n="nav.notes">碎念</a>
       <a href="{{ "albums/" | relURL }}"{{ if eq .Section "albums" }} class="active"{{ end }} data-i18n="nav.albums">相册</a>
       <a href="{{ "archive/" | relURL }}"{{ if eq .RelPermalink ("archive/" | relURL) }} class="active"{{ end }} data-i18n="nav.archive">归档</a>

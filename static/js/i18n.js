@@ -30,6 +30,13 @@
     var d = dict[lang] || dict.zh;
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
 
+    // 标签页标题跟随界面语言切换
+    var titleEl = document.querySelector('title');
+    if (titleEl) {
+      var nextTitle = titleEl.getAttribute(lang === 'en' ? 'data-title-en' : 'data-title-zh');
+      if (nextTitle) document.title = nextTitle;
+    }
+
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var v = d[el.getAttribute('data-i18n')];
       if (v !== undefined) el.textContent = v;

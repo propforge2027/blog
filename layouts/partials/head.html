@@ -1,6 +1,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Params.author }}{{ end }}</title>
+{{ $authorEn := site.Params.authorEn | default "Shengyu" }}
+{{ $titleZh := site.Title }}
+{{ $titleEn := site.Params.titleEn | default $authorEn }}
+{{ if not .IsHome }}
+  {{ $titleZh = printf "%s · %s" .Title site.Params.author }}
+  {{ $nameEn := .Title }}
+  {{ if and (eq .Section "posts") (eq .Kind "section") }}
+    {{ $titleZh = printf "文章 · %s" site.Params.author }}
+    {{ $nameEn = "Posts" }}
+  {{ else if eq .Section "notes" }}{{ $nameEn = "Notes" }}
+  {{ else if eq .Section "albums" }}{{ $nameEn = "Albums" }}
+  {{ else if eq .RelPermalink ("archive/" | relURL) }}{{ $nameEn = "Archive" }}
+  {{ else if eq .RelPermalink ("about/" | relURL) }}{{ $nameEn = "About" }}
+  {{ else if eq .RelPermalink ("search/" | relURL) }}{{ $nameEn = "Search" }}
+  {{ end }}
+  {{ $titleEn = printf "%s · %s" $nameEn $authorEn }}
+{{ end }}
+<title data-title-zh="{{ $titleZh }}" data-title-en="{{ $titleEn }}">{{ $titleZh }}</title>
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32.png" | relURL }}">

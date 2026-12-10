@@ -1,7 +1,7 @@
 baseURL = "https://propforge2027.github.io/blog/"
 locale = "zh-CN"
 defaultContentLanguage = "zh"
-title = "胜屿 · 自留地"
+title = "胜屿 · 自留岛"
 enableRobotsTXT = true
 timeZone = "Asia/Shanghai"
 
@@ -10,6 +10,8 @@ timeZone = "Asia/Shanghai"
 
 [params]
   author = "胜屿"
+  authorEn = "Shengyu"
+  titleEn = "Shengyu · My Own Isle"
   description = "技术笔记、生活碎片，和一些还没想清楚的想法。"
 
 [params.comments]

@@ -109,3 +109,134 @@ main .pagination-loader-container,
 main .gsc-loading-image {
   background-image: none;
 }
+
+/* ============================================================
+   结构精修：去掉 GitHub 默认观感，改成站内纸感留白
+   ============================================================ */
+
+/* iframe 排版交给站内 .comments 控制 */
+main {
+  padding: 0;
+}
+
+/* 站内已有「评论」标签，隐藏 giscus 默认标题栏 */
+main .gsc-header {
+  display: none !important;
+}
+
+/* 反应条（原生已关闭，这里兜底） */
+main .gsc-reactions,
+main .gsc-upvote-button {
+  display: none !important;
+}
+
+/* ---------- 评论输入框 ---------- */
+main .gsc-comment-box {
+  background: var(--color-canvas-overlay) !important;
+  border: 1px solid var(--color-border-default) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  transition: border-color .15s, box-shadow .15s;
+}
+main .gsc-comment-box:focus-within {
+  border-color: var(--color-accent-muted) !important;
+  box-shadow: 0 0 0 3px var(--color-accent-subtle);
+}
+main .gsc-comment-box-tabs {
+  background: transparent !important;
+  border-bottom: 1px solid var(--color-border-muted) !important;
+  padding: 4px 10px 0 !important;
+  margin: 0 !important;
+}
+main .gsc-comment-box-tabs button {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--color-fg-muted) !important;
+  border-radius: 8px !important;
+  padding: 6px 14px !important;
+  font-size: 12.5px;
+}
+main .gsc-comment-box-tabs button.color-bg-canvas,
+main .gsc-comment-box-tabs button:first-child {
+  background: var(--color-canvas-inset) !important;
+  color: var(--color-fg-default) !important;
+}
+main .gsc-comment-box-textarea-extras {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--color-border-muted) !important;
+  border-radius: 0 !important;
+}
+main .gsc-comment-box-textarea,
+main .gsc-comment-box-write textarea,
+main .gsc-reply-box textarea {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  font-size: 14.5px !important;
+  line-height: 1.75 !important;
+  padding: 14px 16px !important;
+}
+main .gsc-comment-box-textarea:focus,
+main .gsc-comment-box-write textarea:focus,
+main .gsc-reply-box textarea:focus {
+  box-shadow: none !important;
+  outline: 0;
+}
+main .gsc-comment-box-textarea::placeholder,
+main .gsc-reply-box textarea::placeholder {
+  color: var(--color-fg-muted) !important;
+  opacity: 1;
+}
+main .gsc-comment-box-bottom {
+  border-top: 0 !important;
+  padding: 8px 12px 12px !important;
+}
+
+/* ---------- 按钮 ---------- */
+main .btn,
+main .btn-primary {
+  border-radius: 999px !important;
+}
+main .btn-primary {
+  font-weight: 500;
+}
+
+/* ---------- 评论列表 ---------- */
+main .gsc-timeline {
+  border: 0 !important;
+}
+main .gsc-comment {
+  border: 0 !important;
+  padding: 18px 0 !important;
+}
+main .gsc-comment-header {
+  border-bottom: 0 !important;
+  padding-bottom: 6px !important;
+}
+main .gsc-comment-header img {
+  border-radius: 50% !important;
+}
+main .gsc-comment-author {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+main .gsc-comment-content {
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+/* 回复层级：去掉硬边框，用细线 + 缩进表示 */
+main .gsc-comment-replies,
+main .gsc-replies {
+  border-left: 2px solid var(--color-border-muted) !important;
+  margin: 6px 0 0 4px !important;
+  padding-left: 16px !important;
+}
+main .gsc-reply-box {
+  border: 1px solid var(--color-border-default) !important;
+  border-radius: 12px !important;
+  background: var(--color-canvas-overlay) !important;
+  overflow: hidden;
+}

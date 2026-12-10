@@ -23,7 +23,7 @@
     <li id="note-{{ substr (md5 $seed) 0 8 }}">
       <div class="notes-meta">
         <time>{{ $d.Format "01.02" }}{{ with .time }} {{ . }}{{ end }}</time>
-        {{ with .place }}<span class="note-place"><span class="pin">📍</span>{{ . }}</span>{{ end }}
+        {{ with .place }}<span class="note-place"><span class="pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.53l7.47 3L13.5 21 21 3Z"/></svg></span>{{ . }}</span>{{ end }}
       </div>
       {{ if .text }}<p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>{{ end }}
       {{ partial "note-images.html" .images }}

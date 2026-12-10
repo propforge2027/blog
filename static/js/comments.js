@@ -30,7 +30,7 @@
     var term = el.getAttribute('data-term');
     if (term) s.setAttribute('data-term', term);
     s.setAttribute('data-strict', '0');
-    s.setAttribute('data-reactions-enabled', '1');
+    s.setAttribute('data-reactions-enabled', '0');
     s.setAttribute('data-emit-metadata', '0');
     s.setAttribute('data-input-position', 'top');
     s.setAttribute('data-theme', theme());
