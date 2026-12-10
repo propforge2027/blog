@@ -15,10 +15,12 @@
 {{- end }}
 {{- range $notes }}
   {{- $d := time.AsTime .date }}
-  {{- $anchor := printf "note-%s" (substr (md5 (printf "%s|%s" $d .text)) 0 8) }}
+  {{- $seed := printf "%s|%s" $d .text }}
+  {{- if not .text }}{{ $seed = printf "%s|%s" $seed (index .images 0 | default "") }}{{ end }}
+  {{- $anchor := printf "note-%s" (substr (md5 $seed) 0 8) }}
   {{- $items = $items | append (dict
     "kind" "note"
-    "title" (.text | truncate 60 "")
+    "title" (cond (eq .text "") "碎念 · 图片" (.text | truncate 60 ""))
     "url" (printf "%s#%s" ("notes/" | relURL) $anchor)
     "date" ($d.Format "2006-01-02")
     "lang" (or .lang "zh")

@@ -352,8 +352,8 @@ final class BlogStore: ObservableObject {
 
     func addNote(text: String, lang: String, place: String, images: [PhotoUpload] = []) async -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            errorMessage = "内容不能为空"
+        guard !trimmed.isEmpty || !images.isEmpty else {
+            errorMessage = "内容不能为空，至少写点字或选一张图"
             return false
         }
         guard let client else {
@@ -411,7 +411,7 @@ final class BlogStore: ObservableObject {
         do {
             guard let file = try await client.getFile("content/notes/notes.yaml") else { return false }
             let items = YamlText.parseNotes(file.content)
-            guard let target = items.first(where: { $0.date == note.date && $0.text == note.text }),
+            guard let target = items.first(where: { $0.id == note.id }),
                   let range = target.lineRange else {
                 errorMessage = "这条碎念已经不在文件里了，请刷新"
                 return false

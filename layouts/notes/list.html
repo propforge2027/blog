@@ -18,12 +18,14 @@
       <ul class="notes">
       {{ $prev = $m }}
     {{ end }}
-    <li id="note-{{ substr (md5 (printf "%s|%s" $d .text)) 0 8 }}">
+    {{ $seed := printf "%s|%s" $d .text }}
+    {{ if not .text }}{{ $seed = printf "%s|%s" $seed (index .images 0 | default "") }}{{ end }}
+    <li id="note-{{ substr (md5 $seed) 0 8 }}">
       <div class="notes-meta">
         <time>{{ $d.Format "01.02" }}{{ with .time }} {{ . }}{{ end }}</time>
         {{ with .place }}<span class="note-place"><span class="pin">📍</span>{{ . }}</span>{{ end }}
       </div>
-      <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
+      {{ if .text }}<p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>{{ end }}
       {{ partial "note-images.html" .images }}
     </li>
   {{ end }}

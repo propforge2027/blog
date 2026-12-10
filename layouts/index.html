@@ -58,7 +58,7 @@
       {{ range first 6 $notes }}
       <li>
         <time>{{ (time.AsTime .date).Format "01.02" }}</time>
-        <p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>
+        {{ if .text }}<p>{{ if eq .lang "en" }}<span class="badge">EN</span>{{ end }}{{ .text }}</p>{{ end }}
         {{ partial "note-images.html" .images }}
       </li>
       {{ end }}

@@ -37,7 +37,7 @@ struct AlbumsView: View {
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
-                } else if store.albums.isEmpty && store.articlePhotos.isEmpty {
+                } else if store.allAlbums.isEmpty {
                     EmptyStateView(
                         icon: "photo.on.rectangle.angled",
                         title: "还没有相册",
@@ -98,6 +98,22 @@ struct AlbumsView: View {
                     sectionHeader("来自文章")
                 } footer: {
                     Text("由文章里的配图自动汇总，只能在 App 里查看。")
+                        .font(.caption2)
+                        .foregroundStyle(Theme.secondary(scheme))
+                }
+            }
+
+            if !store.noteAlbum.photos.isEmpty {
+                Section {
+                    NavigationLink {
+                        AlbumDetailView(albumID: BlogStore.noteAlbumID)
+                    } label: {
+                        albumRow(store.noteAlbum)
+                    }
+                } header: {
+                    sectionHeader("来自碎念")
+                } footer: {
+                    Text("由碎念里的配图自动汇总，只能在 App 里查看。")
                         .font(.caption2)
                         .foregroundStyle(Theme.secondary(scheme))
                 }
@@ -204,10 +220,7 @@ struct AlbumDetailView: View {
     }
 
     private var album: Album? {
-        if albumID == BlogStore.articleAlbumID {
-            return store.articlePhotos.isEmpty ? nil : store.articleAlbum
-        }
-        return store.albums.first { $0.id == albumID }
+        store.allAlbums.first { $0.id == albumID }
     }
 
     private var photos: [AlbumPhoto] {
@@ -766,4 +779,5 @@ private struct AlbumCover: View {
 
 extension BlogStore {
     static let articleAlbumID = "article-photos"
+    static let noteAlbumID = "note-photos"
 }

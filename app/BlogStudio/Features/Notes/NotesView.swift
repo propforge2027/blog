@@ -144,10 +144,12 @@ struct NotesView: View {
             .padding(.top, 4)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(note.text)
-                    .font(.system(.body, design: .serif))
-                    .foregroundStyle(Theme.text(scheme))
-                    .lineSpacing(3)
+                if !note.text.isEmpty {
+                    Text(note.text)
+                        .font(.system(.body, design: .serif))
+                        .foregroundStyle(Theme.text(scheme))
+                        .lineSpacing(3)
+                }
                 HStack(spacing: 8) {
                     if note.lang == "en" {
                         Text("EN")
@@ -174,29 +176,44 @@ struct NotesView: View {
         .contentShape(Rectangle())
     }
 
-    /// 碎念配图：单张稍大，多张按三列九宫格排列。
+    /// 碎念配图：单张按原始比例显示，多张按三列九宫格排列。
+    @ViewBuilder
     private func notePhotoGrid(_ note: NoteItem) -> some View {
         let photos = note.images.map { AlbumPhoto(src: $0, date: note.date, caption: "") }
-        let isSingle = photos.count == 1
-        let columns = Array(
-            repeating: GridItem(.flexible(), spacing: 4),
-            count: isSingle ? 1 : 3
-        )
-        return LazyVGrid(columns: columns, spacing: 4) {
-            ForEach(Array(photos.enumerated()), id: \.offset) { offset, photo in
-                Button {
-                    viewer = NoteViewerTarget(photos: photos, index: offset)
-                } label: {
-                    PhotoThumbnail(src: photo.src, contentMode: .fill)
-                        .frame(height: isSingle ? 140 : 68)
-                        .frame(maxWidth: .infinity)
-                        .clipped()
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                }
-                .buttonStyle(.plain)
+        if let photo = photos.first, photos.count == 1 {
+            Button {
+                viewer = NoteViewerTarget(photos: photos, index: 0)
+            } label: {
+                PhotoThumbnail(src: photo.src, contentMode: .fit)
+                    .frame(maxWidth: 190, maxHeight: 260, alignment: .leading)
+                    .background(Theme.surface(scheme))
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
+            .buttonStyle(.plain)
+        } else {
+            // 与 Web 一致：2 张和 4 张两列，其余三列
+            let columnCount = (photos.count == 2 || photos.count == 4) ? 2 : 3
+            let cellHeight: CGFloat = columnCount == 2 ? 84 : 68
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: columnCount),
+                spacing: 4
+            ) {
+                ForEach(Array(photos.enumerated()), id: \.offset) { offset, photo in
+                    Button {
+                        viewer = NoteViewerTarget(photos: photos, index: offset)
+                    } label: {
+                        PhotoThumbnail(src: photo.src, contentMode: .fill)
+                            .frame(height: cellHeight)
+                            .frame(maxWidth: .infinity)
+                            .background(Theme.surface(scheme))
+                            .clipped()
+                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(maxWidth: columnCount == 2 ? 172 : 220, alignment: .leading)
         }
-        .frame(maxWidth: isSingle ? 190 : 220, alignment: .leading)
     }
 
     private func dayLabel(_ raw: String) -> String {
@@ -318,7 +335,7 @@ struct NoteComposerView: View {
                         }
                     }
                     .disabled(
-                        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        (text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && images.isEmpty)
                         || store.busy || loadingImages
                     )
                 }
