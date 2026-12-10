@@ -1,3 +1,13 @@
+- date: "2026-12-10"
+  time: "21:48"
+  lang: zh
+  place: "广州市 · 花都区"
+  text: "测试一下碎念的图片功能"
+  images:
+    - "/img/notes/20261210-214856-44cc.jpg"
+    - "/img/notes/20261210-214856-6cd3.jpg"
+    - "/img/notes/20261210-214856-f197.jpg"
+    - "/img/notes/20261210-214856-b3be.jpg"
 - date: "2026-12-09"
   time: "20:50"
   lang: zh
