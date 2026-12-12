@@ -60,6 +60,7 @@
       var topBtn = document.getElementById('top-btn');
       if (progress) progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
       if (topBtn) topBtn.classList.toggle('show', h.scrollTop > 500);
+      updateTocSpy();
     }, { passive: true });
     document.addEventListener('click', function (e) {
       if (e.target.closest('#top-btn')) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -80,15 +81,67 @@
     var toc = document.querySelector('.toc-side');
     var title = document.querySelector('.post-head h1');
     if (!toc || !title) return;
-    if (window.scrollY > 10) return;
-    var top = Math.round(title.getBoundingClientRect().top);
-    if (top > 40) toc.style.top = top + 'px';
+    // 固定定位的目录要和文章标题的文档位置对齐；用文档坐标计算，滚动过也能算对
+    var top = Math.round(title.getBoundingClientRect().top + window.scrollY);
+    toc.style.top = Math.max(64, top) + 'px';
+  }
+
+  function linkId(a) {
+    var href = a.getAttribute('href') || '';
+    try { return decodeURIComponent(href.slice(1)); } catch (e) { return href.slice(1); }
+  }
+
+  function initTocSpy() {
+    var links = Array.prototype.slice.call(
+      document.querySelectorAll('.toc nav a[href^="#"], .toc-side nav a[href^="#"]')
+    );
+    var entries = [];
+    var seen = {};
+    links.forEach(function (a) {
+      var id = linkId(a);
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (!seen[id]) { seen[id] = 1; entries.push({ id: id, el: el }); }
+    });
+    window.__toc = entries.length ? { entries: entries, links: links, active: '' } : null;
+    if (!entries.length) return;
+    updateTocSpy();
+  }
+
+  function updateTocSpy() {
+    var st = window.__toc;
+    if (!st) return;
+    var offset = 150; // 标题顶部进入视口上方 150px 内即视为当前小节
+    var current = st.entries[0].id;
+    for (var i = 0; i < st.entries.length; i++) {
+      if (st.entries[i].el.getBoundingClientRect().top - offset <= 0) current = st.entries[i].id;
+      else break;
+    }
+    var doc = document.documentElement;
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
+      current = st.entries[st.entries.length - 1].id;
+    }
+    if (current === st.active) return;
+    st.active = current;
+    st.links.forEach(function (a) {
+      var on = linkId(a) === current;
+      a.classList.toggle('is-active', on);
+      if (!on) return;
+      var nav = a.closest('nav');
+      if (!nav || nav.scrollHeight <= nav.clientHeight + 4) return;
+      var top = a.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+      nav.scrollTo({
+        top: Math.max(0, top - nav.clientHeight / 2 + a.offsetHeight / 2),
+        behavior: 'smooth'
+      });
+    });
   }
 
   function bindResize() {
     if (window.__resizeBound) return;
     window.__resizeBound = true;
     window.addEventListener('resize', alignToc, { passive: true });
+    window.addEventListener('resize', updateTocSpy, { passive: true });
   }
 
   function bindAnchors() {
@@ -144,6 +197,8 @@
     bindAnchors();
     bindResize();
     alignToc();
+    initTocSpy();
+    if (document.readyState !== 'complete') window.addEventListener('load', alignToc, { once: true });
     highlightNote();
 
     var progress = document.getElementById('progress');

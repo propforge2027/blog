@@ -1,5 +1,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{{- /* 非阻塞加载：字体拉不下来时用回退字体，不拖慢首屏 */}}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&amp;family=Uncial+Antiqua&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&amp;family=Uncial+Antiqua&amp;display=swap"></noscript>
 {{ $authorEn := site.Params.authorEn | default "Shengyu" }}
 {{ $titleZh := site.Title }}
 {{ $titleEn := site.Params.titleEn | default $authorEn }}
