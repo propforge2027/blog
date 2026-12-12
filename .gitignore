@@ -1,5 +1,6 @@
 /public/
 /resources/
+/.tools/
 .hugo_build.lock
 static/thumbs/
 static/previews/
