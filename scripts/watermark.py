@@ -13,8 +13,9 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "static" / "img"
 WM_PATH = Path(__file__).resolve().parent / "assets" / "watermark.png"
-RATIO = 0.14   # 水印宽度占图片宽度的比例
+RATIO = 0.1    # 水印宽度占图片宽度的比例
 MARGIN = 0.025  # 距右下角的留白比例
+OPACITY = 0.4  # 水印整体不透明度，1 为素材原样，越小越淡
 QUALITY = 88
 EXT = {".jpg", ".jpeg", ".png"}
 
@@ -39,6 +40,8 @@ def main() -> int:
             mark_w = max(60, int(width * RATIO))
             mark_h = max(1, round(wm.height * mark_w / wm.width))
             mark = wm.resize((mark_w, mark_h), Image.LANCZOS)
+            if OPACITY < 1:
+                mark.putalpha(mark.getchannel("A").point(lambda a: round(a * OPACITY)))
             margin = max(6, int(width * MARGIN))
             img.paste(mark, (width - margin - mark_w, height - margin - mark_h), mark)
 

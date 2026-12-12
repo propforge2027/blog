@@ -9,8 +9,7 @@
 
 home: "其实你不懂我的心"
 
-tracks: 
-# tracks:
+tracks:
   - id: 小红花
     title: 小红花
     src: /music/小红花.mp3

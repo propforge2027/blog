@@ -14,14 +14,6 @@
 # 4. date 必填，格式 YYYY-MM-DD，用于时间线排序
 # 5. 文章里用 figure 引用的图片会自动汇总成「文章的照片」相册，不用在这里重复登记
 albums:
-  - id: "test"
-    title: "测试"
-    description: "这是一个测试相册"
-    photos:
-      - src: "/img/albums/test/20261206-065301-fd33.jpg"
-        date: "2026-12-06"
-      - src: "/img/albums/test/20261206-060959-1b42.png"
-        date: "2026-12-06"
   - id: "album-20261206-0743"
     title: "美食"
     description: "吃美食、拍照把美味留下来"
