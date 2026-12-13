@@ -60,6 +60,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="{{ "apple-touch-icon.png" | relURL }}">
 <link rel="manifest" href="{{ "site.webmanifest" | relURL }}">
 <meta name="theme-color" content="#faf8f3">
+<link rel="alternate" type="application/rss+xml" href="{{ "index.xml" | absURL }}" title="{{ site.Title }}">
 {{ $cssV := substr (md5 (os.ReadFile "static/style.css")) 0 8 }}
 <link rel="stylesheet" href="{{ printf "%s?v=%s" ("style.css" | relURL) $cssV }}">
 <script>

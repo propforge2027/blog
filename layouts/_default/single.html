@@ -43,6 +43,8 @@
   <article class="prose" data-slug="{{ .Slug }}">
     {{ .Content }}
 
+    {{ partial "related.html" . }}
+
     <nav class="pn">
       {{ with .NextInSection }}
       <a href="{{ .RelPermalink }}"><span class="dir" data-i18n="prev">← 上一篇</span>{{ .Title }}</a>

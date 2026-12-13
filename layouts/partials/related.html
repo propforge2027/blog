@@ -1,0 +1,31 @@
+{{- /* 相关文章：按共同标签数排序，取前 3 篇 */ -}}
+{{- $current := . -}}
+{{- $tags := $current.Params.tags | default slice -}}
+{{- $related := slice -}}
+{{- range where site.RegularPages "Section" "posts" -}}
+  {{- if ne .RelPermalink $current.RelPermalink -}}
+    {{- $score := 0 -}}
+    {{- range .Params.tags -}}
+      {{- if in $tags . }}{{ $score = add $score 1 }}{{ end -}}
+    {{- end -}}
+    {{- if gt $score 0 -}}
+      {{- $related = $related | append (dict "page" . "score" $score) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $related = first 3 (sort $related "score" "desc") -}}
+{{- with $related }}
+<section class="related">
+  <p class="related-head" data-i18n="related">相关文章</p>
+  <ul>
+    {{ range . }}
+    <li>
+      <a href="{{ .page.RelPermalink }}">
+        <span class="related-date">{{ .page.Date.Format "2006-01-02" }}</span>
+        <span class="related-title">{{ .page.Title }}</span>
+      </a>
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}

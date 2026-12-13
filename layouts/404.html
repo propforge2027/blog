@@ -1,11 +1,32 @@
 {{ define "main" }}
-<main class="post-wrap">
+{{ $posts := where site.RegularPages.ByDate.Reverse "Section" "posts" }}
+<main class="post-wrap notfound">
+  <a class="back" href="{{ site.Home.RelPermalink }}" data-i18n="back">← 返回</a>
+
   <header class="post-head">
     <h1>404</h1>
+    <p class="nf-lede" data-i18n="nf.lede">这个地址没有内容。可能是我改了链接，也可能是地址输错了。</p>
   </header>
-  <article class="prose">
-    <p>这个页面不存在。可能是我改了链接，也可能是地址输错了。</p>
-    <p><a href="{{ site.Home.RelPermalink }}">← 回首页</a></p>
-  </article>
+
+  <form class="search-box nf-search" action="{{ "search/" | relURL }}" method="get" role="search">
+    <input id="search-input" type="search" name="q" autocomplete="off" spellcheck="false"
+           aria-label="搜索" data-i18n-placeholder="search.placeholder">
+  </form>
+
+  <nav class="nf-links">
+    <a href="{{ "posts/" | relURL }}" data-i18n="nav.writing">文章</a>
+    <a href="{{ "notes/" | relURL }}" data-i18n="nav.notes">碎念</a>
+    <a href="{{ "albums/" | relURL }}" data-i18n="nav.albums">相册</a>
+    <a href="{{ "archive/" | relURL }}" data-i18n="nav.archive">归档</a>
+  </nav>
+
+  <section class="block nf-recent">
+    <div class="block-head">
+      <h2 data-i18n="nf.recent">最近写过的</h2>
+    </div>
+    <ul class="posts">
+      {{ range first 3 $posts }}{{ partial "post-item.html" . }}{{ end }}
+    </ul>
+  </section>
 </main>
 {{ end }}

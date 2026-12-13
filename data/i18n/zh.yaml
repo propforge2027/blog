@@ -55,3 +55,8 @@ search.type.post: 文章
 search.type.note: 碎念
 search.type.album: 相册
 toc: 目录
+related: 相关文章
+footer.rss: RSS
+nf.lede: 这个地址没有内容。可能是我改了链接，也可能是地址输错了。
+nf.recent: 最近写过的
+search.try: 换个更短的关键词试试，或者从这里开始：
