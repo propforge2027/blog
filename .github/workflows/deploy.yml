@@ -64,9 +64,9 @@ jobs:
           xml = open("public/sitemap.xml", encoding="utf-8").read()
           urls = re.findall(r"<loc>([^<]+)</loc>", xml)[:500]
           body = json.dumps({
-              "host": "propforge2027.github.io",
+              "host": "myownisle.com",
               "key": key,
-              "keyLocation": f"https://propforge2027.github.io/blog/{key}.txt",
+              "keyLocation": f"https://myownisle.com/{key}.txt",
               "urlList": urls,
           }).encode()
           req = urllib.request.Request(
