@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 280" width="900" height="280">
+  <!-- background -->
+  <rect width="900" height="280" fill="#faf8f3"/>
+
+  <!-- left panel: Alipay 8折 -->
+  <g transform="translate(60, 40)">
+    <!-- phone frame -->
+    <rect x="0" y="0" width="180" height="220" rx="20" ry="20" fill="none" stroke="#b0472b" stroke-width="2"/>
+    <rect x="14" y="24" width="152" height="172" rx="4" ry="4" fill="#ffffff" stroke="#b0472b" stroke-width="1"/>
+    <!-- notch -->
+    <rect x="72" y="8" width="36" height="6" rx="3" ry="3" fill="#b0472b"/>
+
+    <!-- content -->
+    <text x="90" y="52" text-anchor="middle" font-size="13" fill="#b0472b" font-family="sans-serif">支付宝</text>
+    <line x1="20" y1="62" x2="160" y2="62" stroke="#b0472b" stroke-width="0.6" opacity="0.4"/>
+    <text x="90" y="86" text-anchor="middle" font-size="14" fill="#3d2a22" font-family="sans-serif">订单支付</text>
+    <text x="90" y="110" text-anchor="middle" font-size="11" fill="#8a7a6e" font-family="sans-serif">¥ 1,000.00</text>
+    <line x1="20" y1="122" x2="160" y2="122" stroke="#b0472b" stroke-width="0.6" opacity="0.4"/>
+
+    <!-- 政府补贴 banner -->
+    <rect x="20" y="130" width="140" height="40" rx="6" ry="6" fill="#b0472b" opacity="0.12"/>
+    <text x="30" y="147" font-size="10" fill="#b0472b" font-family="sans-serif">政府补贴</text>
+    <text x="30" y="163" font-size="15" fill="#b0472b" font-weight="bold" font-family="sans-serif">-20%</text>
+
+    <!-- amount after -->
+    <text x="90" y="200" text-anchor="middle" font-size="10" fill="#8a7a6e" font-family="sans-serif">实付</text>
+    <text x="90" y="214" text-anchor="middle" font-size="14" fill="#b0472b" font-weight="bold" font-family="sans-serif">¥ 800.00</text>
+
+    <!-- time stamp -->
+    <text x="90" y="240" text-anchor="middle" font-size="9" fill="#8a7a6e" font-family="sans-serif">2025-01-16  14:40 ~ 14:45</text>
+  </g>
+
+  <!-- middle panel: dead loop -->
+  <g transform="translate(360, 40)">
+    <!-- CPU bars -->
+    <text x="90" y="16" text-anchor="middle" font-size="11" fill="#b0472b" font-family="sans-serif">CPU</text>
+    <rect x="0" y="22" width="180" height="20" fill="#f0ebe2" stroke="#b0472b" stroke-width="1"/>
+    <rect x="2" y="24" width="176" height="16" fill="#b0472b" rx="2" ry="2"/>
+    <text x="175" y="36" text-anchor="end" font-size="9" fill="#b0472b" font-weight="bold" font-family="sans-serif">100%</text>
+
+    <!-- while(true) loop visual -->
+    <g transform="translate(90, 130)">
+      <!-- ellipse path -->
+      <ellipse cx="0" cy="0" rx="70" ry="50" fill="none" stroke="#b0472b" stroke-width="2" stroke-dasharray="6,3"/>
+      <!-- arrow heads -->
+      <polygon points="66,-10 74,-6 66,-2" fill="#b0472b"/>
+      <polygon points="-66,10 -74,6 -66,2" fill="#b0472b"/>
+      <!-- text in center -->
+      <text x="0" y="-4" text-anchor="middle" font-size="13" fill="#b0472b" font-family="monospace">while(true)</text>
+      <text x="0" y="12" text-anchor="middle" font-size="10" fill="#8a7a6e" font-family="sans-serif">&#x2211; 线程</text>
+    </g>
+
+    <text x="90" y="240" text-anchor="middle" font-size="9" fill="#8a7a6e" font-family="sans-serif">两小时 · GMV -500万</text>
+  </g>
+
+  <!-- right panel: wrong link -->
+  <g transform="translate(660, 40)">
+    <!-- Apple icon -->
+    <circle cx="45" cy="50" r="28" fill="none" stroke="#b0472b" stroke-width="1.5"/>
+    <text x="45" y="54" text-anchor="middle" font-size="20" fill="#b0472b" font-family="serif">A</text>
+    <text x="45" y="88" text-anchor="middle" font-size="9" fill="#b0472b" font-family="sans-serif">Apple</text>
+    <text x="45" y="100" text-anchor="middle" font-size="8" fill="#8a7a6e" font-family="sans-serif">新品坑位</text>
+
+    <!-- arrow -->
+    <line x1="78" y1="50" x2="130" y2="50" stroke="#b0472b" stroke-width="2" marker-end="url(#arrow)"/>
+    <polygon points="122,46 132,50 122,54" fill="#b0472b"/>
+
+    <!-- Huawei phone -->
+    <rect x="135" y="28" width="55" height="70" rx="6" ry="6" fill="none" stroke="#b0472b" stroke-width="1.5"/>
+    <rect x="139" y="32" width="47" height="56" fill="#f0ebe2" stroke="#b0472b" stroke-width="0.6"/>
+    <text x="162" y="58" text-anchor="middle" font-size="7" fill="#b0472b" font-family="sans-serif">Mate 60</text>
+    <text x="162" y="68" text-anchor="middle" font-size="6" fill="#8a7a6e" font-family="sans-serif">华为宣发页</text>
+
+    <!-- facepalm emoji -->
+    <text x="90" y="170" text-anchor="middle" font-size="22">&#x1F926;</text>
+    <text x="90" y="196" text-anchor="middle" font-size="10" fill="#b0472b" font-family="sans-serif">临时 URL 忘了改回来</text>
+    <text x="90" y="240" text-anchor="middle" font-size="9" fill="#8a7a6e" font-family="sans-serif">三个人都没错，三个环节连起来就错了</text>
+  </g>
+
+  <!-- section labels -->
+  <text x="150" y="22" text-anchor="middle" font-size="10" fill="#8a7a6e" font-family="sans-serif">营销模板配错了</text>
+  <text x="450" y="22" text-anchor="middle" font-size="10" fill="#8a7a6e" font-family="sans-serif">边界路径没测出来</text>
+  <text x="750" y="22" text-anchor="middle" font-size="10" fill="#8a7a6e" font-family="sans-serif">配置链路断了</text>
+</svg>
