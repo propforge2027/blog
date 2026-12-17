@@ -1,7 +1,7 @@
 # Local preview for this Hugo site.
 # Downloads the same Hugo version used by CI (see .github/workflows/deploy.yml)
-# into .tools/hugo on first run, then starts `hugo server` with the production
-# sub-path (/blog/) so relative links behave like the deployed site.
+# into .tools/hugo on first run, then starts `hugo server` at the site root
+# (the site now lives on its own domain, so there is no /blog/ sub-path).
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File scripts/dev.ps1
@@ -56,18 +56,18 @@ $siteArgs = @(
     'server'
     '--bind', '0.0.0.0'
     '--port', "$Port"
-    '--baseURL', "http://localhost:$Port/blog/"
+    '--baseURL', "http://localhost:$Port/"
     '--disableFastRender'
 )
 if ($Drafts) { $siteArgs += @('--buildDrafts', '--buildFuture') }
 
-Write-Host "Preview: http://localhost:$Port/blog/ (Ctrl+C to stop)" -ForegroundColor Green
+Write-Host "Preview: http://localhost:$Port/ (Ctrl+C to stop)" -ForegroundColor Green
 
 $lanIp = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
     Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } |
     Select-Object -First 1 -ExpandProperty IPAddress
 if ($lanIp) {
-    Write-Host "If localhost does not open, try: http://${lanIp}:$Port/blog/" -ForegroundColor Yellow
+    Write-Host "If localhost does not open, try: http://${lanIp}:$Port/" -ForegroundColor Yellow
 }
 
 & $hugo @siteArgs

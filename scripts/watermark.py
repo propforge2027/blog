@@ -18,6 +18,7 @@ MARGIN = 0.025  # 距右下角的留白比例
 OPACITY = 0.4  # 水印整体不透明度，1 为素材原样，越小越淡
 QUALITY = 88
 EXT = {".jpg", ".jpeg", ".png"}
+SKIP_DIRS = {"payment"}  # 技术示意图不打水印
 
 
 def main() -> int:
@@ -33,6 +34,8 @@ def main() -> int:
     done = 0
     for path in sorted(src.rglob("*")):
         if not path.is_file() or path.suffix.lower() not in EXT:
+            continue
+        if SKIP_DIRS.intersection(path.relative_to(src).parts):
             continue
         try:
             img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
