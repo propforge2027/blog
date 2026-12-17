@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-label="日志拥塞的自我强化循环">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b0472b"/>
+    </marker>
+  </defs>
+  <rect width="900" height="500" fill="#faf8f3"/>
+
+  <g font-family="'Noto Serif SC', 'Songti SC', STSong, serif" text-anchor="middle">
+    <!-- 节点 -->
+    <g>
+      <rect x="345" y="75" width="210" height="70" rx="4" fill="#fffdf9" stroke="#d9cfbc"/>
+      <text x="450" y="105" font-size="17" fill="#1a1917">拒绝策略被触发</text>
+      <text x="450" y="128" font-size="13" fill="#6b6558">堆积的请求开始被丢弃</text>
+    </g>
+    <g>
+      <rect x="595" y="230" width="210" height="70" rx="4" fill="#fffdf9" stroke="#d9cfbc"/>
+      <text x="700" y="260" font-size="17" fill="#1a1917">日志暴增</text>
+      <text x="700" y="283" font-size="13" fill="#6b6558">每条拒绝都写一行</text>
+    </g>
+    <g>
+      <rect x="345" y="385" width="210" height="70" rx="4" fill="#fffdf9" stroke="#d9cfbc"/>
+      <text x="450" y="415" font-size="17" fill="#1a1917">云磁盘写盘、网络拥塞</text>
+      <text x="450" y="438" font-size="13" fill="#6b6558">网络监控跑过 80%</text>
+    </g>
+    <g>
+      <rect x="95" y="230" width="210" height="70" rx="4" fill="#fffdf9" stroke="#d9cfbc"/>
+      <text x="200" y="260" font-size="17" fill="#1a1917">请求处理变慢</text>
+      <text x="200" y="283" font-size="13" fill="#6b6558">堆积更多，回归第一步</text>
+    </g>
+
+    <!-- 循环箭头 -->
+    <g stroke="#b0472b" stroke-width="1.6" fill="none">
+      <path d="M 560 130 Q 625 160 645 222" marker-end="url(#arrow)"/>
+      <path d="M 668 305 Q 640 360 552 380" marker-end="url(#arrow)"/>
+      <path d="M 342 405 Q 265 385 248 305" marker-end="url(#arrow)"/>
+      <path d="M 285 222 Q 310 155 362 130" marker-end="url(#arrow)"/>
+    </g>
+
+    <!-- 中心说明 -->
+    <text x="450" y="240" font-size="19" fill="#b0472b">自我强化的循环</text>
+    <text x="450" y="268" font-size="13" fill="#6b6558">日志量正比于拒绝次数</text>
+  </g>
+</svg>

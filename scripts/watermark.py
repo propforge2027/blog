@@ -18,7 +18,7 @@ MARGIN = 0.025  # 距右下角的留白比例
 OPACITY = 0.4  # 水印整体不透明度，1 为素材原样，越小越淡
 QUALITY = 88
 EXT = {".jpg", ".jpeg", ".png"}
-SKIP_DIRS = {"payment"}  # 技术示意图不打水印
+SKIP_DIRS = {"payment", "incident"}  # 技术示意图与插画不打水印
 
 
 def main() -> int:
