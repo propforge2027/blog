@@ -50,6 +50,16 @@
     });
   }
 
+  function enhanceTables() {
+    document.querySelectorAll('.prose table').forEach(function (table) {
+      if (table.parentElement && table.parentElement.classList.contains('table-wrap')) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      table.parentNode.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+  }
+
   function bindScroll() {
     if (window.__scrollBound) return;
     window.__scrollBound = true;
@@ -193,6 +203,7 @@
 
     tickClock();
     enhanceCode();
+    enhanceTables();
     bindScroll();
     bindAnchors();
     bindResize();

@@ -465,6 +465,31 @@ img {
   font-size: 17px;
 }
 .prose blockquote p { margin: 0; }
+
+/* ---------- 表格 ---------- */
+.prose .table-wrap {
+  margin: 24px 0;
+  overflow-x: auto;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.prose th,
+.prose td {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.prose thead th {
+  background: var(--code-bg);
+  font-weight: 600;
+  color: var(--ink);
+}
+.prose tbody tr:nth-child(even) { background: var(--line-soft); }
 .prose code:not(pre code) {
   font: 400 0.86em/1 var(--mono);
   background: var(--accent-soft);
