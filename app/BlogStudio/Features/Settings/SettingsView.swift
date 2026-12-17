@@ -7,6 +7,7 @@ struct SettingsView: View {
     @State private var owner = ""
     @State private var repo = ""
     @State private var branch = ""
+    @State private var siteBase = ""
     @State private var tokenInput = ""
     @State private var revealToken = false
 
@@ -23,8 +24,12 @@ struct SettingsView: View {
                     TextField("分支", text: $branch)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                    TextField("站点地址（图片地址前缀）", text: $siteBase)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
                     Button {
-                        store.settings = AppSettings(owner: owner, repo: repo, branch: branch)
+                        store.settings = AppSettings(owner: owner, repo: repo, branch: branch, siteBase: siteBase)
                         store.saveSettings()
                         store.toast = "仓库设置已保存"
                     } label: {
@@ -33,7 +38,7 @@ struct SettingsView: View {
                 } header: {
                     Text("仓库")
                 } footer: {
-                    Text("默认指向 propforge2027/blog 的 main 分支。")
+                    Text("默认指向 propforge2027/blog 的 main 分支。站点地址用于拼接图片 URL，留空则回退到 github.io 地址。")
                 }
 
                 Section {
@@ -115,6 +120,7 @@ struct SettingsView: View {
                 owner = store.settings.owner
                 repo = store.settings.repo
                 branch = store.settings.branch
+                siteBase = store.settings.siteBase
                 tokenInput = store.token
             }
             .overlay {

@@ -82,6 +82,25 @@ struct AppSettings: Codable, Equatable {
     var owner = "propforge2027"
     var repo = "blog"
     var branch = "main"
+    /// 站点地址，用于拼接图片 URL；留空时回退到 owner.github.io/repo
+    var siteBase = "https://myownisle.com"
+
+    init(owner: String = "propforge2027", repo: String = "blog", branch: String = "main", siteBase: String = "https://myownisle.com") {
+        self.owner = owner
+        self.repo = repo
+        self.branch = branch
+        self.siteBase = siteBase
+    }
+
+    // 旧版本存下来的设置没有 siteBase，缺字段时用默认值补齐
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let fallback = AppSettings()
+        owner = try container.decodeIfPresent(String.self, forKey: .owner) ?? fallback.owner
+        repo = try container.decodeIfPresent(String.self, forKey: .repo) ?? fallback.repo
+        branch = try container.decodeIfPresent(String.self, forKey: .branch) ?? fallback.branch
+        siteBase = try container.decodeIfPresent(String.self, forKey: .siteBase) ?? fallback.siteBase
+    }
 }
 
 /// 编辑器里的完整文章状态，同时用于本地草稿持久化。

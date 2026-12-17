@@ -942,7 +942,11 @@ final class BlogStore: ObservableObject {
 
     private func siteURL(for relativePath: String) -> URL? {
         let encoded = relativePath.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? relativePath
-        return URL(string: "https://\(settings.owner).github.io/\(settings.repo)/\(encoded)")
+        let base = settings.siteBase.trimmingCharacters(in: .whitespacesAndNewlines)
+        let prefix = base.isEmpty
+            ? "https://\(settings.owner).github.io/\(settings.repo)/"
+            : (base.hasSuffix("/") ? base : base + "/")
+        return URL(string: prefix + encoded)
     }
 
     private static func imageName(extension ext: String) -> String {
