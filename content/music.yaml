@@ -22,6 +22,9 @@ tracks:
   - id: "其实你不懂我的心"
     title: "其实你不懂我的心"
     src: "/music/其实你不懂我的心.mp3"
+  - id: "高樱-红雪莲"
+    title: "高樱-红雪莲"
+    src: "/music/高樱-红雪莲.mp3"
 #   - id: rain
 #     title: Rain on the Window
 #     src: /music/rain.mp3
