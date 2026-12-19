@@ -9,7 +9,25 @@
     });
   }
 
+  function fmt(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return '–';
+    return v.toLocaleString('en-US');
+  }
+
+  // 页脚的全站总浏览数：每次页面加载自增一次
+  function footerStats() {
+    var el = document.getElementById('site-views');
+    if (!el || el.dataset.loaded) return;
+    el.dataset.loaded = '1';
+    read('/hit/' + NS + '/views-site-total').then(function (d) {
+      if (d && typeof d.value === 'number') el.textContent = fmt(d.value);
+    }).catch(function () {});
+  }
+
   function init() {
+    footerStats();
+
     var article = document.querySelector('[data-slug]');
     if (!article) return;
 
