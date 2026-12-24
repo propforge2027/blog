@@ -1,5 +1,16 @@
 <footer class="wrap foot">
-  <span data-i18n="footer.copy">© 2026 胜屿 · 用 Hugo 搭的 · 没有广告，也没有统计</span>
+  <span class="foot-left">
+    <span data-i18n="footer.copy">© 2026 胜屿 · 用 Hugo 搭的 · 没有广告</span>
+    <span class="foot-stats">
+      <span id="site-views">–</span>
+      <span data-i18n="stats.views">次浏览</span>
+      {{- with hugo.Data.stats }}{{ if gt (int .comments) 0 }}
+      <span class="sep">·</span>
+      <span>{{ .comments }}</span>
+      <span data-i18n="stats.comments">条评论</span>
+      {{- end }}{{ end }}
+    </span>
+  </span>
   <span>
     <a href="{{ "archive/" | relURL }}" data-i18n="footer.archive">归档</a>
     ·

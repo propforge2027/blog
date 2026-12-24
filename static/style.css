@@ -397,6 +397,8 @@ img {
   color: var(--muted);
 }
 .foot a:hover { color: var(--accent); }
+.foot-stats { margin-left: 12px; white-space: nowrap; }
+.foot-stats .sep { color: var(--line); margin: 0 2px; }
 
 /* ---------- 文章页 ---------- */
 #progress {

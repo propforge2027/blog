@@ -29,7 +29,9 @@ rel.today: 今天更新
 rel.oneday: 更新于昨天
 rel.days: "更新于 {n} 天前"
 rel.months: "更新于 {n} 个月前"
-footer.copy: © 2026 胜屿 · 用 Hugo 搭的 · 没有广告，也没有统计
+footer.copy: © 2026 胜屿 · 用 Hugo 搭的 · 没有广告
+stats.views: 次浏览
+stats.comments: 条评论
 footer.about: 关于我
 footer.home: ← 回到首页
 albums.title: 相册

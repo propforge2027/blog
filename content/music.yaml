@@ -7,7 +7,7 @@
 # 4. 文章 front matter 写 music: 某个 id，进入该文章时切换成对应音乐
 #    没写 music 的文章会继续用 home 的音乐（若已在播放则不会中断）
 
-home: "其实你不懂我的心"
+home: "翻牡丹亭外"
 
 tracks:
   - id: 小红花
@@ -22,6 +22,9 @@ tracks:
   - id: "其实你不懂我的心"
     title: "其实你不懂我的心"
     src: "/music/其实你不懂我的心.mp3"
+  - id: "高樱-红雪莲"
+    title: "高樱-红雪莲"
+    src: "/music/高樱-红雪莲.mp3"
 #   - id: rain
 #     title: Rain on the Window
 #     src: /music/rain.mp3

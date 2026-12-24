@@ -1,5 +1,6 @@
 /public/
 /resources/
+data/stats.json
 /.tools/
 .hugo_build.lock
 static/thumbs/
