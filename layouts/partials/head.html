@@ -5,6 +5,9 @@
 {{- /* 非阻塞加载：字体拉不下来时用回退字体，不拖慢首屏 */}}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&amp;family=Uncial+Antiqua&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&amp;family=Uncial+Antiqua&amp;display=swap"></noscript>
+{{- /* 正文中文：朱雀仿宋（自托管，按 unicode-range 分片懒加载） */}}
+{{ $zqV := substr (md5 (os.ReadFile "static/fonts/zhuque/zhuque-fangsong.css")) 0 8 }}
+<link rel="stylesheet" href="{{ printf "%s?v=%s" ("fonts/zhuque/zhuque-fangsong.css" | relURL) $zqV }}">
 {{ $authorEn := site.Params.authorEn | default "Shengyu" }}
 {{ $titleZh := site.Title }}
 {{ $titleEn := site.Params.titleEn | default $authorEn }}
