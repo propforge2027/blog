@@ -59,6 +59,11 @@ jobs:
       - name: Build
         run: hugo --minify
 
+      - name: Subset webfonts per page
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check fonttools brotli
+          python3 scripts/subset-fonts.py public
+
       - name: Ping IndexNow
         continue-on-error: true
         run: |
