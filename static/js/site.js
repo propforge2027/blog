@@ -65,10 +65,7 @@
     window.__scrollBound = true;
     window.addEventListener('scroll', function () {
       var h = document.documentElement;
-      var max = h.scrollHeight - h.clientHeight;
-      var progress = document.getElementById('progress');
       var topBtn = document.getElementById('top-btn');
-      if (progress) progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
       if (topBtn) topBtn.classList.toggle('show', h.scrollTop > 500);
       updateTocSpy();
     }, { passive: true });
@@ -211,9 +208,6 @@
     initTocSpy();
     if (document.readyState !== 'complete') window.addEventListener('load', alignToc, { once: true });
     highlightNote();
-
-    var progress = document.getElementById('progress');
-    if (progress) progress.style.width = '0%';
   }
 
   bindAnchors();

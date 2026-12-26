@@ -404,10 +404,6 @@ img {
 .foot-stats .sep { color: var(--line); margin: 0 2px; }
 
 /* ---------- 文章页 ---------- */
-#progress {
-  position: fixed; top: 0; left: 0; height: 2px; width: 0;
-  background: var(--accent); z-index: 60;
-}
 .post-wrap { max-width: var(--wrap); margin: 0 auto; padding: 48px 24px 0; }
 .back {
   font: 400 11px/1 var(--mono);
