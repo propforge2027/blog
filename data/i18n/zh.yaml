@@ -43,6 +43,16 @@ albums.back: ← 全部相册
 albums.unit: 张
 albums.unitAlbums: 本
 albums.empty: 还没有相册。
+albums.noPhotos: 这本相册还没有照片。
+albums.timeline: 时间线
+albums.flow: 照片流
+albums.from: 收录于
+albums.read: （点击标题阅读原文）
+albums.readNote: （点击查看这条碎念）
+albums.earlier: 更早
+albums.close: 关闭
+albums.prev: 上一张
+albums.next: 下一张
 nav.archive: 归档
 footer.archive: 归档
 archive.title: 归档

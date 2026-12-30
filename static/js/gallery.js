@@ -11,7 +11,40 @@
     return document.getElementById('albums');
   }
 
+  // 共用同一批按钮，按缩略图原比例排照片流，灯箱和键盘仍按时间顺序浏览。
+  var flowObserver;
+  function placeShots(entries) {
+    entries.forEach(function (entry) {
+      if (!entry.contentRect.height) return;
+      var rows = Math.ceil((entry.contentRect.height + 10) / 4);
+      entry.target.style.setProperty('--photo-rows', rows);
+    });
+  }
+
+  function setView(panel, view, remember) {
+    var key = 'gallery-view:' + panel.dataset.albumPanel;
+    if (!view) {
+      try { view = localStorage.getItem(key); } catch {}
+      if (view !== 'timeline' && view !== 'flow') view = panel.dataset.view;
+    }
+    if (flowObserver) flowObserver.disconnect();
+    panel.dataset.view = view;
+    panel.querySelectorAll('[data-view]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.view === view));
+    });
+    var grid = panel.querySelector('.gallery');
+    if (grid && view === 'flow' && window.ResizeObserver) {
+      flowObserver ||= new ResizeObserver(placeShots);
+      grid.classList.add('flow-layout');
+      grid.querySelectorAll('.shot').forEach(function (shot) { flowObserver.observe(shot); });
+    }
+    if (remember) {
+      try { localStorage.setItem(key, view); } catch {}
+    }
+  }
+
   function showOverview(push) {
+    flowObserver?.disconnect();
     var el = root();
     if (!el) return;
     el.classList.remove('album-open');
@@ -40,6 +73,7 @@
     if (overview) overview.hidden = true;
     el.classList.add('album-open');
     for (var j = 0; j < panels.length; j++) panels[j].hidden = panels[j] !== target;
+    setView(target);
     if (push && location.hash !== '#' + id) location.hash = id;
     window.scrollTo(0, 0);
   }
@@ -50,14 +84,14 @@
     lightbox = null;
     lbImg = null;
     lbCap = null;
-    lightbox = document.createElement('div');
+    lightbox = document.createElement('dialog');
     lightbox.className = 'lightbox';
     lightbox.hidden = true;
     lightbox.innerHTML =
       '<button type="button" class="lb-close" aria-label="关闭">✕</button>' +
       '<button type="button" class="lb-prev" aria-label="上一张">‹</button>' +
       '<button type="button" class="lb-next" aria-label="下一张">›</button>' +
-      '<figure><img alt=""><figcaption></figcaption></figure>';
+      '<figure><div class="lb-count" aria-live="polite"></div><img alt=""><figcaption></figcaption></figure>';
     document.body.appendChild(lightbox);
 
     lbImg = lightbox.querySelector('img');
@@ -72,6 +106,7 @@
       e.stopPropagation();
       step(1);
     });
+    lightbox.addEventListener('cancel', closeLightbox);
     lightbox.addEventListener('click', function (e) {
       if (e.target === lightbox) closeLightbox();
     });
@@ -95,13 +130,22 @@
     if (!shot) return;
     lbImg.src = shot.getAttribute('data-full') || '';
     lbImg.alt = shot.getAttribute('data-caption') || '';
-    var parts = [];
-    var date = shot.getAttribute('data-date') || '';
-    var cap = shot.getAttribute('data-caption') || '';
-    if (date) parts.push(date);
-    if (cap) parts.push(cap);
-    lbCap.textContent = parts.join(' · ');
-    lbCap.hidden = parts.length === 0;
+    var counter = lightbox.querySelector('.lb-count');
+    counter.textContent = (index + 1) + ' / ' + photos.length;
+    lightbox.querySelector('.lb-prev').hidden = lightbox.querySelector('.lb-next').hidden = photos.length < 2;
+    lbCap.replaceChildren();
+    var sources = shot.querySelector('template[data-sources]');
+    if (sources) {
+      var kind = shot.closest('[data-album-panel]').dataset.albumPanel;
+      lbCap.append(window.t('albums.from') + ' ', sources.content.cloneNode(true));
+      var hint = document.createElement('span');
+      hint.className = 'lb-hint';
+      hint.textContent = window.t(kind === 'note-photos' ? 'albums.readNote' : 'albums.read');
+      lbCap.append(hint);
+    } else {
+      lbCap.textContent = [shot.dataset.date, shot.dataset.caption].filter(Boolean).join(' · ');
+    }
+    lbCap.hidden = !lbCap.textContent;
   }
 
   function openLightbox(shot) {
@@ -113,14 +157,21 @@
     index = photos.indexOf(shot);
     if (index < 0) index = 0;
     renderPhoto();
+    ['close', 'prev', 'next'].forEach(function (name) {
+      lightbox.querySelector('.lb-' + name).setAttribute('aria-label', window.t('albums.' + name));
+    });
     lightbox.hidden = false;
+    lightbox.showModal();
     document.body.style.overflow = 'hidden';
   }
 
   function closeLightbox() {
-    if (!lightbox || lightbox.hidden) return;
+    if (!lightbox || !lightbox.open) return;
+    lightbox.close();
     lightbox.hidden = true;
     lbImg.removeAttribute('src');
+    lbCap.replaceChildren();
+    photos = [];
     document.body.style.overflow = '';
   }
 
@@ -136,6 +187,7 @@
       closeLightbox();
       return;
     }
+    closeLightbox();
     var id = decodeURIComponent(location.hash.replace(/^#/, ''));
     if (id) showAlbum(id, false);
     else showOverview(false);
@@ -149,6 +201,11 @@
       if (!event.target || !event.target.closest) return;
       var el = root();
       if (el) {
+        var toggle = event.target.closest('.album-views button');
+        if (toggle && el.contains(toggle)) {
+          setView(toggle.closest('[data-album-panel]'), toggle.dataset.view, true);
+          return;
+        }
         var card = event.target.closest('[data-album-card]');
         if (card && el.contains(card)) {
           showAlbum(card.getAttribute('data-album-card'), true);
@@ -175,6 +232,15 @@
     });
 
     window.addEventListener('hashchange', syncRoute);
+    document.addEventListener('uilangchange', function () {
+      if (lightbox?.open) renderPhoto();
+    });
+    document.addEventListener('turbo:before-cache', function () {
+      closeLightbox();
+      flowObserver?.disconnect();
+      lightbox?.remove();
+      lightbox = null;
+    });
     document.addEventListener('turbo:before-render', closeLightbox);
   }
 

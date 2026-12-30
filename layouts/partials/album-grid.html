@@ -1,0 +1,59 @@
+{{- /* 每张图只输出一个按钮；切换布局和大图顺序都沿用这份列表。 */ -}}
+{{- $sources := .sources -}}
+{{- $sizes := newScratch -}}
+{{- $photos := slice -}}
+{{- range .photos -}}
+  {{- $month := "" -}}
+  {{- $day := "" -}}
+  {{- with .date -}}
+    {{- $month = (time.AsTime .).Format "2006 · 01" -}}
+    {{- $day = (time.AsTime .).Format "2006-01-02" -}}
+  {{- end -}}
+  {{- $group := $day -}}
+  {{- with .origin }}{{ $group = .url }}{{ end -}}
+  {{- $sizes.Add (printf "month:%s" $month) 1 -}}
+  {{- $sizes.Add (printf "group:%s" $group) 1 -}}
+  {{- $photos = $photos | append (merge . (dict "month" $month "day" $day "group" $group)) -}}
+{{- end -}}
+<div class="gallery">
+  {{- $prevMonth := "-" -}}
+  {{- $prevGroup := "-" -}}
+  {{- range $i, $photo := $photos }}
+    {{- if ne .month $prevMonth }}
+      <h3 class="album-month">
+        {{ with .month }}<span>{{ . }}</span>{{ else }}<span data-i18n="albums.earlier">更早</span>{{ end }}
+        <span class="album-meta">{{ $sizes.Get (printf "month:%s" .month) }} <span data-i18n="albums.unit">张</span></span>
+      </h3>
+      {{ $prevMonth = .month }}
+    {{- end }}
+    {{- if and (ne .group $prevGroup) .day }}
+      <div class="album-entry">
+        <time datetime="{{ .day }}">{{ (time.AsTime .day).Format "01.02" }}</time>
+        {{- with .origin }}
+          <a href="{{ .url }}" target="_blank" rel="noopener">{{ .summary | default .label }}</a>
+        {{- end }}
+        <span class="album-meta">{{ $sizes.Get (printf "group:%s" .group) }} <span data-i18n="albums.unit">张</span></span>
+      </div>
+      {{ $prevGroup = .group }}
+    {{- end }}
+    {{- $thumb := partial "image-src.html" (dict "src" .src "thumb" true) }}
+    {{- $file := printf "static/%s" (strings.TrimPrefix "/" (urls.Parse .src).Path) }}
+    {{- $caption := .caption | default "" }}
+    <button type="button" class="shot" data-photo
+      data-full="{{ strings.TrimPrefix "/" .src | relURL }}"
+      data-caption="{{ $caption }}" data-date="{{ .day }}"
+      aria-label="{{ or $caption .day .src }} · {{ add $i 1 }}">
+      <img src="{{ $thumb }}" alt="{{ $caption }}" loading="lazy" decoding="async"
+        {{- if and (findRE `(?i)\.(jpg|jpeg|png|webp|gif)$` $file) (os.FileExists $file) }}
+          {{- with images.Config $file }} width="{{ .Width }}" height="{{ .Height }}"{{ end }}
+        {{- end }}>
+      {{- with $sources }}
+        <template data-sources>
+          {{- range .Get $photo.src }}
+            <a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>
+          {{- end }}
+        </template>
+      {{- end }}
+    </button>
+  {{- end }}
+</div>

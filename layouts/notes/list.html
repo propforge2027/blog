@@ -18,9 +18,7 @@
       <ul class="notes">
       {{ $prev = $m }}
     {{ end }}
-    {{ $seed := printf "%s|%s" $d .text }}
-    {{ if not .text }}{{ $seed = printf "%s|%s" $seed (index .images 0 | default "") }}{{ end }}
-    <li id="note-{{ substr (md5 $seed) 0 8 }}">
+    <li id="{{ partial "note-anchor.html" . }}">
       <div class="notes-meta">
         <time>{{ $d.Format "01.02" }}{{ with .time }} {{ . }}{{ end }}</time>
         {{ with .place }}<span class="note-place"><span class="pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.53l7.47 3L13.5 21 21 3Z"/></svg></span>{{ . }}</span>{{ end }}

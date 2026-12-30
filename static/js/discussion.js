@@ -29,6 +29,11 @@
   function render(item, reply) {
     const row = el('div', item.parent_id ? 'message nested' : 'message');
     row.id = 'message-' + item.id;
+    row.append(avatar(item), messageMain(item, reply));
+    return row;
+  }
+
+  function messageMain(item, reply) {
     const main = el('div', 'message-main');
     const top = el('div', 'byline');
     const name = el(item.website ? 'a' : 'span', 'writer', item.nickname);
@@ -62,11 +67,10 @@
     bottom.append(el('span', '', [place, item.browser, item.os].filter(Boolean).join(' · ')));
     const action = el('button', '', t('reply'));
     action.type = 'button';
-    action.onclick = () => reply(item);
+    action.onclick = () => reply(item, action.closest('.message'));
     bottom.append(action);
     main.append(top, body, bottom);
-    row.append(avatar(item), main);
-    return row;
+    return main;
   }
 
   let turnstileReady;
@@ -103,6 +107,7 @@
     const find = selector => section.querySelector(selector);
     const form = find('form');
     const fields = form.elements;
+    const profileFields = find('.letter-fields');
     const list = find('[data-list]');
     const status = find('[data-status]');
     const feedback = find('[data-feedback]');
@@ -125,16 +130,43 @@
     let deadline;
     let stopped = false;
     let key;
-    function choose(item) {
-      parent = item;
+    function updateTarget() {
       target.hidden = !parent;
       target.firstElementChild.textContent = parent ? t('reply') + ' @' + parent.nickname : '';
-      if (item) fields.body.focus();
     }
-    function draw() {
-      list.replaceChildren(...comments.map(item => render(item, choose)));
-      status.textContent = comments.length ? '' : t('empty');
-      choose(parent);
+
+    function choose(item, row) {
+      if (item && (waiting || posting)) return;
+      // 表单从上方移走时，补回高度差，让当前楼层留在原来的屏幕位置。
+      const anchor = row || form.closest('.message');
+      const top = anchor.getBoundingClientRect().top;
+      parent = item;
+      updateTarget();
+      feedback.textContent = '';
+      if (item) fields.body.after(profileFields);
+      else form.prepend(profileFields);
+      // 保留验证 iframe；旧浏览器移动表单时需要重新验证。
+      if (form.moveBefore) (row || section).moveBefore(form, row ? null : list);
+      else {
+        clearCheck();
+        (row || section).insertBefore(form, row ? null : list);
+      }
+      window.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: 'instant' });
+      if (item) {
+        fields.body.focus({ preventScroll: true });
+        fields.body.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      } else {
+        anchor.querySelector('.message-foot button').focus({ preventScroll: true });
+      }
+    }
+    function translate() {
+      // 原地更新楼层内容，保留正在编辑的表单和验证状态。
+      comments.forEach((item, i) => {
+        const row = list.children[i];
+        row.querySelector('.message-main').replaceWith(messageMain(item, choose));
+      });
+      updateTarget();
+      if (!comments.length) status.textContent = t('empty');
       fields.body.placeholder = t('prompt');
     }
     async function load(before) {
@@ -154,7 +186,9 @@
         const count = document.getElementById('comment-count');
         if (count) count.textContent = data.count;
         document.getElementById('site-comments').textContent = data.total;
-        draw();
+        if (!before) list.replaceChildren();
+        list.append(...data.comments.map(item => render(item, choose)));
+        status.textContent = comments.length ? '' : t('empty');
       } catch {
         status.textContent = t('failed');
         more.hidden = false;
@@ -162,7 +196,9 @@
       }
     }
     more.onclick = () => load(next);
-    find('[data-cancel]').onclick = () => choose(null);
+    find('[data-cancel]').onclick = () => {
+      if (!waiting && !posting) choose(null);
+    };
     find('[data-toggle]').onclick = event => {
       emojis.hidden = !emojis.hidden;
       event.currentTarget.setAttribute('aria-expanded', String(!emojis.hidden));
@@ -233,7 +269,7 @@
     }
 
     // 读者填写表单时提前验证，拿到凭据后仍须明确点击发表。
-    form.addEventListener('focusin', prepareCheck, { once: true });
+    form.addEventListener('focusin', prepareCheck);
     async function publish(token) {
       if (stopped || posting) return;
       waiting = false;
@@ -247,8 +283,13 @@
         if (stopped) return;
         if (fields.remember.checked) store.set('isle-profile', JSON.stringify(profile));
         fields.body.value = '';
-        choose(null);
-        feedback.textContent = t('pending');
+        if (parent) {
+          const row = form.closest('.message');
+          choose(null);
+          const notice = el('div', 'reply-notice', t('pending'));
+          notice.setAttribute('role', 'status');
+          row.append(notice);
+        } else feedback.textContent = t('pending');
       } catch (error) {
         const reason = { 400: 'invalid', 409: 'conflict', 403: 'check', 429: 'rateLimited' }[error.message];
         feedback.textContent = t(reason || (error.name === 'TimeoutError' ? 'sendTimeout' : 'failed'));
@@ -272,11 +313,17 @@
       waitForCheck();
       prepareCheck();
     };
-    document.addEventListener('uilangchange', draw);
+    document.addEventListener('uilangchange', translate);
     cleanup = () => {
       stopped = true;
-      document.removeEventListener('uilangchange', draw);
+      document.removeEventListener('uilangchange', translate);
       clearCheck();
+      if (parent) {
+        section.insertBefore(form, list);
+        form.prepend(profileFields);
+        target.hidden = true;
+      }
+      form.removeEventListener('focusin', prepareCheck);
       feedback.textContent = '';
       cleanup = null;
     };

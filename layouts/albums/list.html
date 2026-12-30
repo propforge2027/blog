@@ -1,33 +1,43 @@
 {{ define "main" }}
+{{/* 同一路径只收录一张，首个出处决定时间线位置，其余出处也保留在大图下。 */}}
+{{ $sources := newScratch }}
 {{ $auto := slice }}
-{{ $seen := slice }}
 {{ range where site.RegularPages.ByDate.Reverse "Section" "posts" }}
-  {{ $postTitle := .Title }}
-  {{ $postDate := .Date.Format "2006-01-02T15:04:05-07:00" }}
-  {{ $raw := .RawContent }}
-  {{ range findRE `\{\{<\s*figure\s+[^}]*>\}\}` $raw }}
-    {{ $src := replaceRE `^.*?src="([^"]+)".*$` "$1" . }}
-    {{ if and (hasPrefix $src "/") (not (in $seen $src)) }}
-      {{ $seen = $seen | append $src }}
-      {{ $auto = $auto | append (dict "src" $src "date" $postDate "caption" $postTitle) }}
-    {{ end }}
+  {{ $post := . }}
+  {{ $origin := dict "url" .RelPermalink "label" .Title }}
+  {{ $pictures := slice }}
+  {{ range findRESubmatch `\{\{<\s*figure\s+[^}]*?\bsrc=["']([^"']+)["'][^}]*>\}\}|!\[[^\]]*\]\(([^)]+)\)` .RawContent }}
+    {{ $src := or (index . 1) (index . 2) }}
+    {{ if hasPrefix $src "/" }}{{ $pictures = $pictures | append $src }}{{ end }}
   {{ end }}
-  {{ range findRE `!\[[^\]]*\]\([^)]+\)` $raw }}
-    {{ $src := replaceRE `^.*\]\(([^)]+)\).*$` "$1" . }}
-    {{ if and (hasPrefix $src "/") (not (in $seen $src)) }}
-      {{ $seen = $seen | append $src }}
-      {{ $auto = $auto | append (dict "src" $src "date" $postDate "caption" $postTitle) }}
+  {{ range uniq $pictures }}
+    {{ $refs := $sources.Get . | default slice }}
+    {{ if not $refs }}
+      {{ $auto = $auto | append (dict "src" . "date" $post.Date "caption" $post.Title "origin" $origin) }}
     {{ end }}
+    {{ $sources.Set . ($refs | append $origin) }}
   {{ end }}
 {{ end }}
-{{ $auto = sort $auto "date" "desc" }}
 
 {{ $notePhotos := slice }}
+{{ $notes := newScratch }}
 {{ with os.ReadFile "content/notes/notes.yaml" }}
   {{ range . | transform.Unmarshal }}
-    {{ $noteDate := .date }}
-    {{ range .images }}
-      {{ $notePhotos = $notePhotos | append (dict "src" . "date" $noteDate "caption" "") }}
+    {{ $date := .date }}
+    {{ $details := slice }}
+    {{ with .time }}{{ $details = $details | append . }}{{ end }}
+    {{ with .place }}{{ $details = $details | append . }}{{ end }}
+    {{ with .text }}{{ $details = $details | append (strings.Truncate 26 "…" (. | plainify)) }}{{ end }}
+    {{ $day := (time.AsTime $date).Format "2006.01.02" }}
+    {{ $summary := delimit $details " · " }}
+    {{ $label := strings.TrimSpace (printf "%s %s" $day $summary) }}
+    {{ $origin := dict "url" (printf "%s#%s" ("notes/" | relURL) (partial "note-anchor.html" .)) "label" $label "summary" ($summary | default $day) }}
+    {{ range uniq (.images | default slice) }}
+      {{ $refs := $notes.Get . | default slice }}
+      {{ if not $refs }}
+        {{ $notePhotos = $notePhotos | append (dict "src" . "date" $date "caption" $label "origin" $origin) }}
+      {{ end }}
+      {{ $notes.Set . ($refs | append $origin) }}
     {{ end }}
   {{ end }}
 {{ end }}
@@ -41,7 +51,7 @@
     "i18n" "albums.articlePhotos"
     "description" "文章里用到的图片，自动汇总在这里。"
     "i18nDesc" "albums.articlePhotosDesc"
-    "photos" $auto) }}
+    "sources" $sources "photos" $auto) }}
 {{ end }}
 
 {{ if gt (len $notePhotos) 0 }}
@@ -51,7 +61,7 @@
     "i18n" "albums.notePhotos"
     "description" "碎念里用到的照片，自动汇总在这里。"
     "i18nDesc" "albums.notePhotosDesc"
-    "photos" $notePhotos) }}
+    "sources" $notes "photos" $notePhotos) }}
 {{ end }}
 
 {{ $data := dict }}
@@ -103,38 +113,29 @@
   </div>
 
   {{ range $albums }}
-  <section class="album-panel" data-album-panel="{{ .id }}" hidden>
+  <section class="album-panel" data-album-panel="{{ .id }}" data-view="{{ if .i18n }}timeline{{ else }}flow{{ end }}" hidden>
     <a class="back" href="{{ "albums/" | relURL }}" data-album-back data-i18n="albums.back">← 全部相册</a>
 
     <header class="album-head">
       <h2{{ with .i18n }} data-i18n="{{ . }}"{{ end }}>{{ .title }}</h2>
       <span class="album-meta">{{ len .photos }} <span data-i18n="albums.unit">张</span></span>
+      {{ if .photos }}
+      <div class="album-views" role="group" aria-label="{{ .title }}">
+        <button type="button" data-view="timeline" data-i18n="albums.timeline">时间线</button>
+        <button type="button" data-view="flow" data-i18n="albums.flow">照片流</button>
+      </div>
+      {{ end }}
     </header>
 
     {{ if or .description .i18nDesc }}
     <p class="album-desc"{{ with .i18nDesc }} data-i18n="{{ . }}"{{ end }}>{{ .description }}</p>
     {{ end }}
 
-    {{ $prevMonth := "" }}
-    {{ range .photos }}
-      {{ $month := "更早" }}
-      {{ if .date }}{{ $month = (time.AsTime .date).Format "2006 · 01" }}{{ end }}
-      {{ if ne $month $prevMonth }}
-        {{ if ne $prevMonth "" }}</ul>{{ end }}
-        <h2 class="month">{{ $month }}</h2>
-        <ul class="gallery">
-        {{ $prevMonth = $month }}
-      {{ end }}
-      <li>
-        <button type="button" class="shot" data-photo
-          data-full="{{ strings.TrimPrefix "/" .src | relURL }}"
-          data-caption="{{ .caption | default "" }}"
-          data-date="{{ if .date }}{{ (time.AsTime .date).Format "01.02" }}{{ end }}">
-          <img src="{{ partial "image-src.html" (dict "src" .src "thumb" true) }}" alt="{{ .caption | default "" }}" loading="lazy" decoding="async">
-        </button>
-      </li>
+    {{ if .photos }}
+      {{ partial "album-grid.html" . }}
+    {{ else }}
+      <p class="album-empty" data-i18n="albums.noPhotos">这本相册还没有照片。</p>
     {{ end }}
-    {{ if ne $prevMonth "" }}</ul>{{ end }}
   </section>
   {{ end }}
 </main>

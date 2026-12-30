@@ -1,0 +1,4 @@
+{{- /* 碎念详情、搜索和相册须生成相同的永久锚点，包括没有正文的图片碎念。 */ -}}
+{{- $seed := printf "%s|%s" (time.AsTime .date) .text -}}
+{{- if not .text }}{{ $seed = printf "%s|%s" $seed (index .images 0 | default "") }}{{ end -}}
+{{- return (printf "note-%s" (substr (md5 $seed) 0 8)) -}}

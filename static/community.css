@@ -30,10 +30,15 @@
 .letter-hint { margin: 10px 0; }
 [data-emoji] { gap: 4px; margin: 6px 0; }
 [data-emoji] button { font-size: 18px; padding: 4px; }
-[data-feedback], [data-target] { color: var(--accent); font-size: 14px; overflow-wrap: anywhere; }
+[data-feedback], [data-target], .reply-notice { color: var(--accent); font-size: 14px; overflow-wrap: anywhere; }
 [data-target] { margin-top: 12px; }
 .message { display: flex; align-items: flex-start; gap: 14px; padding: 24px 0; border-top: 1px solid var(--line); }
 .message.nested { margin-left: 54px; border-color: var(--line-soft); padding: 14px 0; }
+.message:has(> .letter, > .reply-notice) { flex-wrap: wrap; row-gap: 0; }
+.message > .letter, .reply-notice { flex: 0 0 100%; min-width: 0; margin: 10px 0 0; }
+.message > .letter [data-target] { margin: 0; }
+.message > .letter .letter-fields { margin-bottom: 14px; }
+.message > .letter textarea { scroll-margin-block: 48px 12px; }
 .message-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .portrait {
   position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden;

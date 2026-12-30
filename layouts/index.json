@@ -15,9 +15,7 @@
 {{- end }}
 {{- range $notes }}
   {{- $d := time.AsTime .date }}
-  {{- $seed := printf "%s|%s" $d .text }}
-  {{- if not .text }}{{ $seed = printf "%s|%s" $seed (index .images 0 | default "") }}{{ end }}
-  {{- $anchor := printf "note-%s" (substr (md5 $seed) 0 8) }}
+  {{- $anchor := partial "note-anchor.html" . }}
   {{- $items = $items | append (dict
     "kind" "note"
     "title" (cond (eq .text "") "碎念 · 图片" (.text | truncate 60 ""))
