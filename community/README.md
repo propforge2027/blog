@@ -44,12 +44,12 @@ npx.cmd wrangler deploy
 | 变量 | 值 |
 | --- | --- |
 | SITE_ORIGIN | 博客 hugo.toml 的 baseURL 去掉末尾斜杠，必须与浏览器的 Origin 完全一致 |
-| AUTHOR_NAME、AUTHOR_EMAIL | 博主昵称，邮箱可选（仅用于头像及避免冒用，使用 secret）。不填邮箱时显示昵称首字 |
+| AUTHOR_NAME、AUTHOR_EMAIL | 博主昵称，邮箱可选（用于防止冒用，使用 secret）。博主头像直接使用博客图标 |
 | ADMIN_PASSWORD | 管理员密码，用 wrangler secret put 设置 |
 | TURNSTILE_SITE_KEY、TURNSTILE_SECRET | 站点公钥和服务端密钥，后者用 secret |
 | MAIL_FROM、RESEND_API_KEY | 可选，已验证发信地址和 Resend 密钥。两项都存在时展示订阅选项 |
 
-可在 wrangler.jsonc 顶层的 `vars` 配置非敏感变量。首次创建 Worker 后按上文设置管理员密码。上线前分别测试匿名访问后台被拒、真实访客提交、博主审批及回复、重复点赞、全站和文章计数。发信仅在直接回复公开后尝试，收件人取自勾选通知的父留言。邮箱用于计算 SHA-256 头像标识，公开头像服务依次为 Cravatar、Gravatar，失效时显示首字。来自 GitHub 的旧留言用首字。地区来自请求的 country/city，设备由浏览器标识推断。
+可在 wrangler.jsonc 顶层的 `vars` 配置非敏感变量。首次创建 Worker 后按上文设置管理员密码。上线前分别测试匿名访问后台被拒、真实访客提交、博主审批及回复、重复点赞、全站和文章计数。发信仅在直接回复公开后尝试，收件人取自勾选通知的父留言。邮箱的 SHA-256 标识用于等级统计与发言限频。博主使用博客标签页图标，访客使用其网址域名的 HTTPS `/favicon.ico` 或 `/favicon.png`，浏览器不发送来源页。未填网址或图标加载失败时显示昵称首字。地区来自请求的 country/city，设备由浏览器标识推断。
 
 ## 历史数据导入
 

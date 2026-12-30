@@ -89,7 +89,7 @@ c.checkTimeout: "Verification timed out. Your comment has not been sent. Select 
 c.sendTimeout: "Submission timed out. We cannot confirm receipt yet. Keep your draft and try again later."
 c.invalid: "Check your name, email, website and comment."
 c.rateLimited: "Too many requests. Try again in a minute."
-c.hint: "Comments appear after review. Your email is used for avatars and optional notifications. Approximate location, browser and OS are public."
+c.hint: "Comments appear after review. Your website icon is used as your avatar. Email is used for levels and optional reply alerts. Approximate location, browser and OS are public."
 c.cancel: "Cancel reply"
 c.more: "Load more"
 c.author: "Author"

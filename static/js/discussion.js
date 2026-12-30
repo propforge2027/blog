@@ -8,20 +8,43 @@
     return node;
   }
 
+  function siteIcons(item) {
+    if (item.is_author) {
+      const icon = document.querySelector('link[rel~="icon"][sizes="32x32"]');
+      return [icon?.href || '/favicon.ico'];
+    }
+    if (!item.website || !URL.canParse(item.website)) return [];
+    const site = new URL(item.website);
+    // 只使用域名，避免把个人路径、参数或凭据带进图标请求。
+    if (!['http:', 'https:'].includes(site.protocol) || site.port || site.username || site.password ||
+        !/^[a-z0-9.-]+\.(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i.test(site.hostname) ||
+        /\.(localhost|local|internal|lan|home|localdomain)$/i.test(site.hostname)) return [];
+    const origin = 'https://' + site.hostname;
+    return [origin + '/favicon.ico', origin + '/favicon.png'];
+  }
+
   function avatar(item) {
-    const frame = el('div', 'portrait', Array.from(item.nickname)[0].toUpperCase());
-    frame.style.setProperty('--hue', (parseInt(item.avatar_hash.slice(0, 4), 16) || item.nickname.codePointAt(0)) % 360);
-    if (item.avatar_hash.startsWith('github:')) return frame;
+    const initial = Array.from(item.nickname)[0];
+    const frame = el('div', 'portrait', initial.toUpperCase());
+    frame.style.setProperty('--hue', initial.codePointAt(0) % 360);
+    const icons = siteIcons(item);
+    if (!icons.length) return frame;
     const photo = new Image(40, 40);
     photo.referrerPolicy = 'no-referrer';
     photo.loading = 'lazy';
     photo.alt = '';
-    photo.onerror = () => {
-      if (photo.src.includes('cravatar.cn')) photo.src = 'https://secure.gravatar.com/avatar/' + item.avatar_hash + '?s=96&d=404';
+    function nextIcon() {
+      if (icons.length) photo.src = icons.shift();
       else photo.remove();
+    }
+    photo.onerror = nextIcon;
+    photo.onload = () => {
+      // 极小的占位图即使返回 200，也不应盖住昵称首字。
+      if (Math.min(photo.naturalWidth, photo.naturalHeight) < 8) return nextIcon();
+      frame.firstChild.remove();
+      photo.classList.add('loaded');
     };
-    photo.onload = () => photo.classList.add('loaded');
-    photo.src = 'https://cravatar.cn/avatar/' + item.avatar_hash + '?s=96&d=404';
+    nextIcon();
     frame.append(photo);
     return frame;
   }
@@ -138,6 +161,11 @@
       for (const name of ['name', 'email', 'website']) fields[name].value = saved[name];
       fields.remember.checked = true;
     }
+    // 支持只填域名，补全协议后交给浏览器和 Worker 校验。
+    fields.website.onchange = () => {
+      const value = fields.website.value.trim();
+      if (value && !value.includes(':') && !value.startsWith('/')) fields.website.value = 'https://' + value;
+    };
     let parent = null;
     let comments = [];
     let next;
