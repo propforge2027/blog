@@ -399,7 +399,12 @@ img {
   letter-spacing: 0.05em;
   color: var(--muted);
 }
+.foot-links { display: flex; align-items: center; gap: 6px; }
 .foot a:hover { color: var(--accent); }
+@media (max-width: 640px) {
+  .foot { flex-direction: column; gap: 4px; }
+  .foot-links a { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; font-size: 13px; }
+}
 .foot-stats { margin-left: 12px; white-space: nowrap; }
 .foot-stats .sep { color: var(--line); margin: 0 2px; }
 

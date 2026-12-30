@@ -10,7 +10,7 @@
 
   function avatar(item) {
     const frame = el('div', 'portrait', Array.from(item.nickname)[0].toUpperCase());
-    frame.style.setProperty('--hue', parseInt(item.avatar_hash.slice(0, 4), 16) % 360);
+    frame.style.setProperty('--hue', (parseInt(item.avatar_hash.slice(0, 4), 16) || item.nickname.codePointAt(0)) % 360);
     if (item.avatar_hash.startsWith('github:')) return frame;
     const photo = new Image(40, 40);
     photo.referrerPolicy = 'no-referrer';
@@ -26,8 +26,22 @@
     return frame;
   }
 
+  // 接口按主楼分组、楼内按发表顺序返回。把每条二层回复及其后续对话排在一起。
+  function threadOrder(items) {
+    const groups = [];
+    const branches = new Map();
+    for (const item of items) {
+      const branch = branches.get(item.parent_id) || [];
+      if (!branch.length) groups.push(branch);
+      branch.push(item);
+      if (item.parent_id) branches.set(item.id, branch);
+    }
+    return groups.flat();
+  }
+
   function render(item, reply) {
     const row = el('div', item.parent_id ? 'message nested' : 'message');
+    if (item.parent_id && item.parent_id !== item.root_id) row.classList.add('deep');
     row.id = 'message-' + item.id;
     row.append(avatar(item), messageMain(item, reply));
     return row;
@@ -48,7 +62,6 @@
     const time = el('time', '', new Date(item.created_at * 1000).toLocaleString(document.documentElement.lang,
       { dateStyle: 'medium', timeStyle: 'short' }));
     top.append(time);
-    if (item.floor) top.append(el('span', 'floor', t('floor').replace('{n}', item.floor)));
     const body = el('div', 'message-body');
     if (item.reply_to) body.append(el('span', 'to-name', '@' + item.reply_to + ' '));
     for (const part of item.body.split(/(https?:\/\/[^\s<>"'，。！？]+)/ig)) {
@@ -64,11 +77,15 @@
     const country = /^[A-Z]{2}$/.test(item.country) ?
       new Intl.DisplayNames([document.documentElement.lang], { type: 'region' }).of(item.country) : '';
     const place = [country, item.city].filter(Boolean).join(' ');
-    bottom.append(el('span', '', [place, item.browser, item.os].filter(Boolean).join(' · ')));
+    const context = [place, item.browser, item.os].filter(Boolean).join(' · ');
+    if (context) bottom.append(el('span', 'message-context', context));
+    const actions = el('div', 'message-tools');
+    if (item.floor) actions.append(el('span', 'floor', t('floor').replace('{n}', item.floor)));
     const action = el('button', '', t('reply'));
     action.type = 'button';
     action.onclick = () => reply(item, action.closest('.message'));
-    bottom.append(action);
+    actions.append(action);
+    bottom.append(actions);
     main.append(top, body, bottom);
     return main;
   }
@@ -107,7 +124,7 @@
     const find = selector => section.querySelector(selector);
     const form = find('form');
     const fields = form.elements;
-    const profileFields = find('.letter-fields');
+
     const list = find('[data-list]');
     const status = find('[data-status]');
     const feedback = find('[data-feedback]');
@@ -143,8 +160,6 @@
       parent = item;
       updateTarget();
       feedback.textContent = '';
-      if (item) fields.body.after(profileFields);
-      else form.prepend(profileFields);
       // 保留验证 iframe；旧浏览器移动表单时需要重新验证。
       if (form.moveBefore) (row || section).moveBefore(form, row ? null : list);
       else {
@@ -179,7 +194,8 @@
         more.textContent = t('more');
         find('[data-notify]').hidden = !data.mail;
         send.disabled = waiting || posting;
-        comments = before ? comments.concat(data.comments) : data.comments;
+        const entries = threadOrder(data.comments);
+        comments = before ? comments.concat(entries) : entries;
         next = data.next;
         more.hidden = !next;
         find('[data-total]').textContent = data.count;
@@ -187,7 +203,7 @@
         if (count) count.textContent = data.count;
         document.getElementById('site-comments').textContent = data.total;
         if (!before) list.replaceChildren();
-        list.append(...data.comments.map(item => render(item, choose)));
+        list.append(...entries.map(item => render(item, choose)));
         status.textContent = comments.length ? '' : t('empty');
       } catch {
         status.textContent = t('failed');
@@ -203,12 +219,21 @@
       emojis.hidden = !emojis.hidden;
       event.currentTarget.setAttribute('aria-expanded', String(!emojis.hidden));
     };
-    for (const face of ['🙂','😂','🥹','😍','😎','🤔','🙌','👍','👏','❤️','🎉','🌿','☕','🏝️']) {
+    const faces = [
+      '🙂 😊 😄 😆 😂 🤣 😅 😍 🥰 😘 😋 😎 🥳 🤗',
+      '🤔 🫡 🤭 🙈 🫠 😳 😮 😱 🥹 🥺 😭 😤 😴 🙃',
+      '👍 👏 🙌 🤝 🙏 💪 👋 ✌️ 👌 🤞 🫶 ❤️ 💕 💯',
+      '🎉 🎂 🎁 🔥 ✨ 🌟 🌙 🌿 🌸 ☕ 🍻 📷 🌊 🏝️'
+    ];
+    for (const face of faces.join(' ').split(' ')) {
       const btn = el('button', '', face);
       btn.type = 'button';
       btn.onclick = () => {
         const box = fields.body;
-        if (box.value.length + face.length <= box.maxLength) box.setRangeText(face, box.selectionStart, box.selectionEnd, 'end');
+        const { selectionStart, selectionEnd } = box;
+        if (box.value.length - (selectionEnd - selectionStart) + face.length <= box.maxLength) {
+          box.setRangeText(face, selectionStart, selectionEnd, 'end');
+        }
         box.focus();
       };
       emojis.append(btn);
@@ -320,7 +345,6 @@
       clearCheck();
       if (parent) {
         section.insertBefore(form, list);
-        form.prepend(profileFields);
         target.hidden = true;
       }
       form.removeEventListener('focusin', prepareCheck);

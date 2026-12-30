@@ -4,26 +4,37 @@
     <span data-total></span>
   </div>
   <form class="letter" data-turbo="false" method="post">
-    <div class="letter-fields">
-      <label><span data-i18n="c.name">昵称</span> *
-        <input name="name" autocomplete="nickname" maxlength="40" required>
-      </label>
-      <label><span data-i18n="c.email">邮箱（不公开）</span> *
-        <input name="email" type="email" autocomplete="email" maxlength="160" required>
-      </label>
-      <label><span data-i18n="c.website">个人网址（选填）</span>
-        <input name="website" type="url" autocomplete="url" placeholder="https://" maxlength="240">
-      </label>
-    </div>
-    <div data-target hidden><span></span> <button type="button" data-cancel data-i18n="c.cancel">取消回复</button></div>
-    <textarea name="body" required minlength="1" maxlength="2000" rows="4" data-i18n-placeholder="c.prompt" placeholder="想说点什么？" aria-label="Comment"></textarea>
-    <input name="trap" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
-    <div data-emoji hidden></div>
-    <div class="letter-actions">
-      <button type="button" data-toggle aria-expanded="false" data-i18n="c.emoji">☺ 表情</button>
-      <label><input type="checkbox" name="remember"><span data-i18n="c.remember">记住我</span></label>
-      <label hidden data-notify><input type="checkbox" name="notify"><span data-i18n="c.notify">回复时邮件通知我</span></label>
-      <button type="submit" disabled data-i18n="c.send">发表留言</button>
+    <div class="letter-paper">
+      <div data-target hidden><span></span> <button type="button" data-cancel data-i18n="c.cancel">取消回复</button></div>
+      <textarea name="body" required minlength="1" maxlength="2000" rows="3" data-i18n-placeholder="c.prompt" placeholder="想说点什么？" aria-label="Comment"></textarea>
+      <div class="letter-fields">
+        <label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a6 6 0 0 0-6-6h-4a6 6 0 0 0-6 6v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
+          <span class="field-label" data-i18n="c.name">昵称</span>
+          <input name="name" autocomplete="nickname" maxlength="40" required data-i18n-placeholder="c.name" placeholder="昵称">
+        </label>
+        <label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>
+          <span class="field-label" data-i18n="c.email">邮箱（不公开）</span>
+          <input name="email" type="email" autocomplete="email" maxlength="160" required data-i18n-placeholder="c.email" placeholder="邮箱（不公开）">
+        </label>
+        <label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>
+          <span class="field-label" data-i18n="c.website">个人网址（选填）</span>
+          <input name="website" type="url" autocomplete="url" maxlength="240" data-i18n-placeholder="c.website" placeholder="个人网址（选填）">
+        </label>
+      </div>
+      <input name="trap" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div data-emoji hidden></div>
+      <div class="letter-actions">
+        <button type="button" data-toggle aria-expanded="false" data-i18n="c.emoji">☺ 表情</button>
+        <label><input type="checkbox" name="remember"><span data-i18n="c.remember">记住我</span></label>
+        <label hidden data-notify><input type="checkbox" name="notify"><span data-i18n="c.notify">回复时邮件通知我</span></label>
+        <button type="submit" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10l8 3 3 8 7-18ZM11 13 21 3"/></svg>
+          <span data-i18n="c.send">发表留言</span>
+        </button>
+      </div>
     </div>
     <div class="letter-hint" data-i18n="c.hint">留言审核后公开。邮箱用于匹配头像和可选的回复通知。公开信息包含大致地区、浏览器和系统。</div>
     <div data-check></div>
