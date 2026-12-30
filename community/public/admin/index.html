@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>自留岛 · 评论管理</title>
+<style>
+  :root { color-scheme:light dark; font:16px/1.7 system-ui; }
+  body { max-width:760px; margin:40px auto; padding:0 18px; overflow-wrap:anywhere }
+  h1,h2 { font-family:serif; font-weight:500 }
+  article { padding:20px 0; border-top:1px solid #8886 }
+  button,select,textarea,input { font:inherit; padding:5px 12px; margin:4px 8px 4px 0 }
+  button,summary { cursor:pointer }
+  textarea { box-sizing:border-box; width:100%; min-height:96px }
+  p,blockquote { white-space:pre-wrap; margin:12px 0 }
+  blockquote { border-left:2px solid #8886; padding-left:14px }
+  table { width:100%; font-size:14px; text-align:right; margin-bottom:20px }
+  th:first-child,td:first-child { text-align:left }
+  #msg,#notice { color:light-dark(#9e391d,#ffac91) }
+  #login { max-width:350px; margin:14vh auto 0 }
+  #login input,#login button { box-sizing:border-box; width:100%; margin:6px 0; padding:10px 14px;
+    background:Canvas; color:CanvasText; border:1px solid #8889; border-radius:6px }
+  #login button { color:Canvas; background:CanvasText; border-color:transparent }
+  #login button:disabled { opacity:.6; cursor:wait }
+  #logout { float:right }
+  button:focus-visible,input:focus-visible { outline:2px solid light-dark(#aa4021,#f98b62); outline-offset:3px }
+</style>
+<section id="login" hidden>
+  <h1>评论管理</h1>
+  <form method="post" action="/admin/api/login">
+    <input type="hidden" name="username" autocomplete="username" value="admin">
+    <label for="password">管理员密码</label>
+    <input id="password" type="password" name="password" autocomplete="current-password" required>
+    <button type="submit">登录</button>
+  </form>
+  <div id="notice" role="status"></div>
+</section>
+<section id="dashboard" hidden>
+<button id="logout" type="button">退出登录</button>
+<h1>自留岛 · 评论管理</h1>
+<details><summary>近 30 天访问与阅读</summary><div id="stats"></div></details>
+<h2>留言与回复</h2>
+<select aria-label="审核状态" id="filter">
+  <option value="pending">待审核</option><option value="approved">已通过</option><option value="hidden">已隐藏</option>
+</select>
+<button id="refresh">刷新</button>
+<div id="msg" role="status"></div>
+<main></main>
+<button id="more" hidden>加载更多</button>
+</section>
+<noscript>请启用 JavaScript 后登录评论后台。</noscript>
+<script type="module" src="/admin/panel.js"></script>
+</html>

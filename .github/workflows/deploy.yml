@@ -51,12 +51,15 @@ jobs:
           python3 scripts/watermark.py
 
       - name: Count comments
+        if: ${{ !vars.COMMUNITY_API }}
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/comments-count.py
 
       - name: Build
+        env:
+          HUGO_PARAMS_COMMUNITYAPI: ${{ vars.COMMUNITY_API }}
         run: hugo --minify
 
       - name: Subset webfonts per page

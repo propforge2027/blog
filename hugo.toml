@@ -9,6 +9,8 @@ timeZone = "Asia/Shanghai"
   tag = "tags"
 
 [params]
+  # 配置 Worker 地址后切换评论和统计。可用 HUGO_PARAMS_COMMUNITYAPI 覆盖。
+  communityAPI = ""
   author = "胜屿"
   authorEn = "Shengyu"
   titleEn = "Shengyu · My Own Isle"

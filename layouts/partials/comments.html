@@ -9,7 +9,9 @@
   {{- $mapping = .mapping | default "" -}}
 {{- end -}}
 {{- $c := site.Params.comments -}}
-{{- if and $c $c.enabled $c.repo $c.repoId $c.categoryId -}}
+{{- if and $c.enabled site.Params.communityAPI -}}
+  {{ partial "discussion.html" (dict "label" $label "text" $text "term" $term) }}
+{{- else if and $c $c.enabled $c.repo $c.repoId $c.categoryId -}}
 <section class="comments" id="comments">
   <div class="label" data-i18n="{{ $label }}">{{ $text }}</div>
   <div id="giscus"

@@ -1,0 +1,17 @@
+{
+  "name": "isle-community",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "preview": "node test/preview.js",
+    "migrate": "wrangler d1 migrations apply DB --local",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "jose": "^6.1.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

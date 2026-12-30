@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "isle-community",
+  "main": "src/index.js",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "comments.myownisle.com", "custom_domain": true }
+  ],
+  "vars": {
+    "SITE_ORIGIN": "https://myownisle.com",
+    "AUTHOR_NAME": "胜屿",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHI4Gt2NW4KsrEHl"
+  },
+  "assets": { "directory": "./public" },
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "LOGIN_LIMIT", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "compatibility_date": "2026-02-12",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "isle-community",
+      "database_id": "641117c2-b295-4445-8ed6-7e35c55462d8"
+    }
+  ]
+}

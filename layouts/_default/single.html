@@ -19,6 +19,9 @@
         {{ end }}
       {{ end }}
       <span class="post-stats">
+        {{ if and site.Params.communityAPI site.Params.comments.enabled }}
+        <a href="#comments"><span id="comment-count">–</span> <span data-i18n="stats.comments">条评论</span></a>
+        {{ end }}
         <span class="views"><span id="view-count">–</span> <span data-i18n="views">次浏览</span></span>
         <button type="button" class="like-btn" id="like-btn" aria-label="点赞">
           <span class="heart">♡</span><span id="like-count">–</span>
@@ -41,6 +44,7 @@
 
   <article class="prose" data-slug="{{ .Slug }}">
     {{ .Content }}
+    {{ if site.Params.communityAPI }}<div id="reading-end"></div>{{ end }}
 
     {{ partial "related.html" . }}
 
@@ -53,8 +57,9 @@
       {{ end }}
     </nav>
 
-    {{ partial "comments.html" . }}
+    {{ if not site.Params.communityAPI }}{{ partial "comments.html" . }}{{ end }}
   </article>
+  {{ if site.Params.communityAPI }}{{ partial "comments.html" . }}{{ end }}
 </main>
 
 <button id="top-btn" title="回到顶部">↑</button>

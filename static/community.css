@@ -1,0 +1,67 @@
+/* 留言区沿用文章版心、纸色与题字。 */
+.discussion { scroll-margin-top: 36px; color: var(--ink-soft); font: 15px/1.8 var(--sans); }
+.discussion [hidden] { display: none; }
+.discussion-heading { display: flex; align-items: baseline; gap: 12px; font: 500 22px/1.5 var(--serif); color: var(--ink); }
+.discussion [data-total], [data-count-for], .floor { font: 12px/1.5 var(--mono); color: var(--muted); }
+.letter { margin: 20px 0 30px; }
+.letter-fields { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+.letter label, .letter-hint, [data-status], .message-foot, .byline time { color: var(--muted); font: 12px/1.7 var(--sans); }
+.letter-fields input, .letter textarea {
+  display: block; width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--ink); background: var(--card); font: 15px/1.7 var(--sans); padding: 8px 12px;
+}
+.letter-fields input { margin-top: 5px; }
+.letter textarea { resize: vertical; min-height: 110px; margin: 14px 0 8px; }
+.discussion :focus-visible, .resume:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.discussion button, .resume {
+  border: 0; background: transparent; font: 13px/1.6 var(--sans);
+  color: var(--accent); padding: 5px 0; cursor: pointer;
+}
+.discussion button:hover, .resume:hover { text-decoration: underline; text-underline-offset: 3px; }
+.letter-actions, .letter-actions label, .message-foot, .byline, [data-emoji] {
+  display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap;
+}
+.letter-actions label { gap: 5px; cursor: pointer; }
+.letter-actions input { margin: 0; accent-color: var(--accent); }
+.letter-actions button[type=submit] {
+  padding: 7px 20px; margin-left: auto; color: var(--paper); background: var(--accent); border-radius: 5px;
+}
+.letter-actions button:disabled { opacity: .6; cursor: wait; }
+.letter-hint { margin: 10px 0; }
+[data-emoji] { gap: 4px; margin: 6px 0; }
+[data-emoji] button { font-size: 18px; padding: 4px; }
+[data-feedback], [data-target] { color: var(--accent); font-size: 14px; overflow-wrap: anywhere; }
+[data-target] { margin-top: 12px; }
+.message { display: flex; align-items: flex-start; gap: 14px; padding: 24px 0; border-top: 1px solid var(--line); }
+.message.nested { margin-left: 54px; border-color: var(--line-soft); padding: 14px 0; }
+.message-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.portrait {
+  position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+  display: grid; place-content: center; font: 500 17px var(--serif);
+  background: hsl(var(--hue) 35% 87%); color: hsl(var(--hue) 38% 30%);
+}
+.portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.portrait img.loaded { opacity: 1; }
+.nested .portrait { width: 32px; height: 32px; font-size: 14px; }
+.byline { gap: 6px 10px; }
+.writer { font-weight: 600; color: var(--ink); }
+.level { color: var(--muted); font: 11px var(--mono); }
+.writer-badge { color: var(--accent); background: var(--accent-soft); font-size: 11px; padding: 0 6px; border-radius: 3px; }
+.floor, .message-foot button { margin-left: auto; }
+.message-body { white-space: pre-wrap; margin: 6px 0; font: 16px/1.85 var(--body); }
+.message-body a, .to-name { color: var(--accent); }
+.message-foot { gap: 0 8px; }
+.message-foot button { flex: none; }
+[data-more] { width: 100%; border-top: 1px solid var(--line); }
+.archive-list [data-count-for] { margin-left: auto; white-space: nowrap; }
+.post-meta .post-stats { flex-wrap: wrap; }
+@media (max-width: 620px) {
+  .letter-fields { grid-template-columns: 1fr; gap: 10px; }
+  .letter-fields input, .letter textarea { font-size: 16px; }
+  .message { gap: 10px; }
+  .message.nested { margin-left: 22px; }
+  .message-foot span { flex: 1; }
+  .byline time { font-size: 11px; }
+  .letter-actions { gap: 8px 12px; }
+  .letter-actions button[type=submit] { padding: 7px 14px; }
+}

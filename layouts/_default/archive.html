@@ -17,6 +17,9 @@
       <li>
         <time>{{ .Date.Format "01.02" }}</time>
         <a href="{{ .RelPermalink }}">{{ .Title }}{{ if eq .Params.lang "en" }} <span class="badge">EN</span>{{ end }}</a>
+        {{ if and site.Params.communityAPI site.Params.comments.enabled }}
+        <span data-count-for="{{ .RelPermalink }}" hidden></span>
+        {{ end }}
       </li>
       {{ end }}
     </ul>

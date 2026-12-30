@@ -69,16 +69,23 @@ window.I18N = {{ dict "zh" hugo.Data.i18n.zh "en" hugo.Data.i18n.en | jsonify | 
 {{ $turboV := substr (md5 (os.ReadFile "static/js/turbo.min.js")) 0 8 }}
 {{ $i18nV := substr (md5 (os.ReadFile "static/js/i18n.js")) 0 8 }}
 {{ $siteV := substr (md5 (os.ReadFile "static/js/site.js")) 0 8 }}
-{{ $statsV := substr (md5 (os.ReadFile "static/js/stats.js")) 0 8 }}
+{{ with site.Params.communityAPI }}
+<link rel="stylesheet" href="{{ printf "community.css?v=%s" (substr (md5 (os.ReadFile "static/community.css")) 0 8) | relURL }}">
+<meta name="community-api" content="{{ . }}">
+<meta name="page-key" content="{{ $.RelPermalink }}">
+{{ end }}
 {{ $musicV := substr (md5 (os.ReadFile "static/js/music.js")) 0 8 }}
-{{ $commentsV := substr (md5 (os.ReadFile "static/js/comments.js")) 0 8 }}
 {{ $searchV := substr (md5 (os.ReadFile "static/js/search.js")) 0 8 }}
 {{ $galleryV := substr (md5 (os.ReadFile "static/js/gallery.js")) 0 8 }}
 <script src="{{ printf "%s?v=%s" ("js/turbo.min.js" | relURL) $turboV }}" defer></script>
 <script src="{{ printf "%s?v=%s" ("js/i18n.js" | relURL) $i18nV }}" defer></script>
 <script src="{{ printf "%s?v=%s" ("js/site.js" | relURL) $siteV }}" defer></script>
 <script src="{{ printf "%s?v=%s" ("js/gallery.js" | relURL) $galleryV }}" defer></script>
-<script src="{{ printf "%s?v=%s" ("js/stats.js" | relURL) $statsV }}" defer></script>
+{{ $scripts := slice "stats" "comments" }}
+{{ if site.Params.communityAPI }}{{ $scripts = slice "community" "discussion" }}{{ end }}
+{{ range $scripts }}
+{{ $path := printf "js/%s.js" . }}
+<script src="{{ printf "%s?v=%s" $path (substr (md5 (os.ReadFile (printf "static/%s" $path))) 0 8) | relURL }}" defer></script>
+{{ end }}
 <script src="{{ printf "%s?v=%s" ("js/music.js" | relURL) $musicV }}" defer></script>
-<script src="{{ printf "%s?v=%s" ("js/comments.js" | relURL) $commentsV }}" defer></script>
 <script src="{{ printf "%s?v=%s" ("js/search.js" | relURL) $searchV }}" defer></script>

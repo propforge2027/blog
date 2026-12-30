@@ -1,0 +1,35 @@
+<section id="comments" class="comments discussion" data-thread="{{ if .term }}guestbook{{ end }}">
+  <div class="discussion-heading">
+    <span data-i18n="{{ .label }}">{{ .text }}</span>
+    <span data-total></span>
+  </div>
+  <form class="letter" data-turbo="false" method="post">
+    <div class="letter-fields">
+      <label><span data-i18n="c.name">昵称</span> *
+        <input name="name" autocomplete="nickname" maxlength="40" required>
+      </label>
+      <label><span data-i18n="c.email">邮箱（不公开）</span> *
+        <input name="email" type="email" autocomplete="email" maxlength="160" required>
+      </label>
+      <label><span data-i18n="c.website">个人网址（选填）</span>
+        <input name="website" type="url" autocomplete="url" placeholder="https://" maxlength="240">
+      </label>
+    </div>
+    <div data-target hidden><span></span> <button type="button" data-cancel data-i18n="c.cancel">取消回复</button></div>
+    <textarea name="body" required minlength="1" maxlength="2000" rows="4" data-i18n-placeholder="c.prompt" placeholder="想说点什么？" aria-label="Comment"></textarea>
+    <input name="trap" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div data-emoji hidden></div>
+    <div class="letter-actions">
+      <button type="button" data-toggle aria-expanded="false" data-i18n="c.emoji">☺ 表情</button>
+      <label><input type="checkbox" name="remember"><span data-i18n="c.remember">记住我</span></label>
+      <label hidden data-notify><input type="checkbox" name="notify"><span data-i18n="c.notify">回复时邮件通知我</span></label>
+      <button type="submit" disabled data-i18n="c.send">发表留言</button>
+    </div>
+    <div class="letter-hint" data-i18n="c.hint">留言审核后公开。邮箱用于匹配头像和可选的回复通知。公开信息包含大致地区、浏览器和系统。</div>
+    <div data-check></div>
+    <div role="status" data-feedback></div>
+  </form>
+  <div data-list></div>
+  <div role="status" data-status></div>
+  <button type="button" data-more hidden data-i18n="c.more">更多留言</button>
+</section>

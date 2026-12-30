@@ -11,4 +11,9 @@ static/previews/
 .trae/
 app/build/
 app/DerivedData/
+/community/node_modules/
+/community/.wrangler/
+/community/.dev.vars*
+/community/*.local.sql
+/community/.env*
 **/xcuserdata/

@@ -5,6 +5,9 @@
     <h3>{{ .Title }}</h3>
     <p class="note">{{ with .Params.summary }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 100 }}{{ end }}</p>
     <div class="tags">
+      {{ if and site.Params.communityAPI site.Params.comments.enabled }}
+      <span class="dim" data-count-for="{{ .RelPermalink }}" hidden></span>
+      {{ end }}
       <span class="badge">{{ if eq .Params.lang "en" }}EN{{ else }}ZH{{ end }}</span>
       {{ range .Params.tags }}
         {{ $tag := . }}
