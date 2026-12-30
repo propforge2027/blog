@@ -71,12 +71,24 @@
 
   let turnstileReady;
   function challenge() {
-    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (window.turnstile?.render) return Promise.resolve(window.turnstile);
     if (!turnstileReady) turnstileReady = new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.onload = () => window.turnstile.ready(() => resolve(window.turnstile));
-      script.onerror = () => { turnstileReady = null; reject(new Error()); };
+      // 动态加载时用 Turnstile 的 onload 回调；ready() 会拒绝异步脚本。
+      const timer = setTimeout(failed, 10000);
+      function failed() {
+        clearTimeout(timer);
+        script.remove();
+        turnstileReady = null;
+        reject(new Error('Turnstile script unavailable'));
+      }
+      window.isleTurnstileLoaded = () => {
+        clearTimeout(timer);
+        script.onerror = null;
+        resolve(window.turnstile);
+      };
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=isleTurnstileLoaded';
+      script.onerror = failed;
       document.head.append(script);
     });
     return turnstileReady;
@@ -107,7 +119,10 @@
     let parent = null;
     let comments = [];
     let next;
-    let widget;
+    let check;
+    let waiting = false;
+    let posting = false;
+    let deadline;
     let stopped = false;
     let key;
     function choose(item) {
@@ -131,7 +146,7 @@
         key = data.siteKey;
         more.textContent = t('more');
         find('[data-notify]').hidden = !data.mail;
-        send.disabled = false;
+        send.disabled = waiting || posting;
         comments = before ? comments.concat(data.comments) : data.comments;
         next = data.next;
         more.hidden = !next;
@@ -164,50 +179,105 @@
     }
     fields.remember.onchange = () => { if (!fields.remember.checked) store.remove('isle-profile'); };
 
+    function clearCheck() {
+      clearTimeout(deadline);
+      const id = check?.id;
+      check = null;
+      if (id != null) window.turnstile?.remove(id);
+    }
+
+    function verificationFailed(message) {
+      clearCheck();
+      if (!waiting || stopped) return;
+      waiting = false;
+      send.disabled = false;
+      feedback.textContent = t(message);
+    }
+
+    async function prepareCheck() {
+      if (!key || check || stopped || posting) return;
+      const current = {};
+      check = current;
+      try {
+        const ts = await challenge();
+        if (current !== check) return;
+        current.id = ts.render(find('[data-check]'), {
+          sitekey: key, action: 'comment', size: 'flexible', appearance: 'interaction-only', retry: 'never',
+          callback(token) {
+            if (current !== check) return;
+            current.token = token;
+            if (waiting) publish(token);
+          },
+          'before-interactive-callback'() {
+            if (current !== check) return;
+            current.interactive = true;
+            if (waiting) waitForCheck();
+          },
+          'error-callback'() {
+            if (current === check) verificationFailed('check');
+            return true;
+          },
+          'expired-callback'() { if (current === check) verificationFailed('check'); },
+          'timeout-callback'() { if (current === check) verificationFailed('checkTimeout'); }
+        });
+      } catch {
+        if (current === check) verificationFailed('checkUnavailable');
+      }
+    }
+
+    function waitForCheck() {
+      const interactive = check?.interactive;
+      feedback.textContent = t(interactive ? 'interact' : 'checking');
+      clearTimeout(deadline);
+      deadline = setTimeout(() => verificationFailed('checkTimeout'), interactive ? 90000 : 20000);
+    }
+
+    // 读者填写表单时提前验证，拿到凭据后仍须明确点击发表。
+    form.addEventListener('focusin', prepareCheck, { once: true });
     async function publish(token) {
+      if (stopped || posting) return;
+      waiting = false;
+      posting = true;
+      clearTimeout(deadline);
+      feedback.textContent = t('sending');
       const profile = { name: fields.name.value.trim(), email: fields.email.value.trim(), website: fields.website.value.trim() };
       try {
         await api('comments', { page, ...profile, body: fields.body.value.trim(), parent: parent?.id,
-          trap: fields.trap.value, notify: fields.notify.checked, token });
+          trap: fields.trap.value, notify: fields.notify.checked, token }, AbortSignal.timeout(15000));
         if (stopped) return;
         if (fields.remember.checked) store.set('isle-profile', JSON.stringify(profile));
         fields.body.value = '';
         choose(null);
         feedback.textContent = t('pending');
       } catch (error) {
-        feedback.textContent = t(error.message === '409' ? 'conflict' : error.message === '403' ? 'check' : 'failed');
+        const reason = { 400: 'invalid', 409: 'conflict', 403: 'check', 429: 'rateLimited' }[error.message];
+        feedback.textContent = t(reason || (error.name === 'TimeoutError' ? 'sendTimeout' : 'failed'));
       } finally {
-        if (widget != null) {
-          window.turnstile.remove(widget);
-          widget = null;
-        }
+        posting = false;
         send.disabled = false;
+        clearCheck();
       }
     }
-    form.onsubmit = async event => {
+    form.onsubmit = event => {
       event.preventDefault();
-      if (send.disabled || !fields.body.value.trim()) return;
+      if (send.disabled || waiting || posting) return;
+      if (!fields.body.value.trim()) {
+        feedback.textContent = t('invalid');
+        return;
+      }
       send.disabled = true;
-      feedback.textContent = '';
       if (!key) return publish('');
-      const reset = () => {
-        feedback.textContent = t('check');
-        send.disabled = false;
-        if (widget != null) window.turnstile.remove(widget);
-        widget = null;
-      };
-      try {
-        const ts = await challenge();
-        if (stopped) return;
-        widget = ts.render(find('[data-check]'), { sitekey: key, action: 'comment', size: 'flexible',
-          callback: publish, 'error-callback': reset, 'expired-callback': reset });
-      } catch { reset(); }
+      if (check?.token) return publish(check.token);
+      waiting = true;
+      waitForCheck();
+      prepareCheck();
     };
     document.addEventListener('uilangchange', draw);
     cleanup = () => {
       stopped = true;
       document.removeEventListener('uilangchange', draw);
-      if (widget != null) window.turnstile?.remove(widget);
+      clearCheck();
+      feedback.textContent = '';
       cleanup = null;
     };
     load();

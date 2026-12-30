@@ -8,9 +8,9 @@
   const visitor = store.get('isle-visitor') || crypto.randomUUID();
   store.set('isle-visitor', visitor);
 
-  async function api(path, data) {
+  async function api(path, data, signal) {
     const response = await fetch(base + '/api/' + path, data && {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal
     });
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
