@@ -1,4 +1,5 @@
 import { fail, pageKey, statement, text, local } from './common.js';
+import { mailEnabled } from './mail.js';
 
 export function device(request) {
   const ua = request.headers.get('User-Agent') || '';
@@ -60,7 +61,7 @@ export async function submit(request, env, data, author = false) {
     WHERE (? IS NULL OR p.id IS NOT NULL)
       AND (? OR NOT EXISTS (SELECT 1 FROM comments WHERE avatar_hash=? AND created_at>unixepoch()-15))`,
     page, name, email, avatar, website, body, Number(author), author ? 'approved' : 'pending',
-    Number(!!(email && data.notify && env.MAIL_FROM && env.RESEND_API_KEY)), ...device(request),
+    Number(!author && data.notify === true && mailEnabled(env)), ...device(request),
     parent, parent, page, parent, Number(author), avatar).run();
   if (!result.meta.changes) fail(409);
   return { id: result.meta.last_row_id, status: author ? 'approved' : 'pending' };
@@ -82,33 +83,19 @@ export async function list(env, page, before) {
   const counts = await statement(env, `SELECT COALESCE(SUM(count),0) AS total,
     COALESCE(MAX(CASE WHEN page_key=? THEN count END),0) AS count FROM comment_totals`, page).first();
   return { ...counts, comments: rows.results, next: roots.results.length > 10 ? ids.at(-1) : null,
-    siteKey: env.TURNSTILE_SITE_KEY || '', mail: !!(env.MAIL_FROM && env.RESEND_API_KEY) };
+    siteKey: env.TURNSTILE_SITE_KEY || '', mail: mailEnabled(env) };
 }
 
 export async function moderate(env, id, status) {
   if (!['approved', 'hidden'].includes(status)) fail(400);
-  // 已分配的楼层永远保留；唯一约束和单条 UPDATE 避免并发重号。
-  const row = await statement(env, `UPDATE comments AS target SET status=?,
+  // 在同一事务里读取审核前的状态并更新，避免重复审批或恢复隐藏留言时再发邮件。
+  const [pending] = await env.DB.batch([
+    statement(env, "SELECT id FROM comments WHERE id=? AND status='pending' AND parent_id IS NOT NULL", id),
+    statement(env, `UPDATE comments AS target SET status=?,
       floor=CASE WHEN ?='approved' AND parent_id IS NULL AND floor IS NULL THEN
         (SELECT COALESCE(MAX(floor),0)+1 FROM comments WHERE page_key=target.page_key)
         ELSE floor END
-    WHERE id=? AND status<>? RETURNING id, parent_id, page_key`, status, status, id, status).first();
-  return status === 'approved' ? row : null;
-}
-
-export async function notify(env, reply) {
-  if (!reply?.parent_id || !env.RESEND_API_KEY || !env.MAIL_FROM) return;
-  const to = await statement(env, `SELECT p.email FROM published p WHERE p.id=? AND p.notify_reply=1
-    AND EXISTS (SELECT 1 FROM published WHERE id=? AND email<>p.email)`,
-    reply.parent_id, reply.id).first();
-  if (!to) return;
-  const url = new URL(reply.page_key === 'guestbook' ? '/about/' : reply.page_key, env.SITE_ORIGIN);
-  const result = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json',
-      'Idempotency-Key': 'comment-' + reply.id },
-    body: JSON.stringify({ from: env.MAIL_FROM, to: [to.email], subject: '你的留言有了新回复',
-      text: '有人回复了你的留言，点击查看：' + url.href + '#comments' })
-  });
-  if (!result.ok) console.error('Reply notification failed', reply.id, result.status);
+      WHERE id=? AND status<>?`, status, status, id, status)
+  ]);
+  return status === 'approved' && pending.results.length ? { id, status } : null;
 }

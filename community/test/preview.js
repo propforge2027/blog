@@ -9,6 +9,7 @@ console.log('仅本次内存预览有效的随机登录密码：' + env.ADMIN_PA
 const origin = 'http://127.0.0.1:8787';
 const assets = new Map([
   ['/admin/', ['index.html', 'text/html']],
+  ['/admin/panel.css', ['panel.css', 'text/css']],
   ['/admin/panel.js', ['panel.js', 'application/javascript']]
 ]);
 

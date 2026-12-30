@@ -1,6 +1,7 @@
 import { authenticate } from './auth.js';
 import { fail, pageKey, statement } from './common.js';
-import { list, moderate, notify, submit } from './comments.js';
+import { list, moderate, submit } from './comments.js';
+import { notify } from './mail.js';
 import { report, track } from './stats.js';
 
 async function json(request) {
@@ -36,7 +37,7 @@ async function route(request, env, ctx, headers) {
     if (!Number.isSafeInteger(data.id) || ('body' in data && !data.body)) fail(400);
     const reply = data.body ? await submit(request, env, { ...data, parent: data.id }, true)
       : await moderate(env, data.id, data.status);
-    if (reply) ctx.waitUntil(notify(env, { ...reply, parent_id: data.body ? data.id : reply.parent_id }));
+    if (reply) notify(ctx, env, reply, url.origin);
     return { ok: true };
   }
 
@@ -52,7 +53,11 @@ async function route(request, env, ctx, headers) {
   }
   if (method !== 'POST' || !origin) fail(403);
   const data = await json(request);
-  if (path === '/api/comments') return submit(request, env, data);
+  if (path === '/api/comments') {
+    const comment = await submit(request, env, data);
+    notify(ctx, env, comment, url.origin);
+    return comment;
+  }
   if (path === '/api/stats') return track(env, data);
   fail(404);
 }

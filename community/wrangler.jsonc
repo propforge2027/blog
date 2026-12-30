@@ -8,6 +8,7 @@
   ],
   "vars": {
     "SITE_ORIGIN": "https://myownisle.com",
+    "MAIL_FROM": "comments@notify.myownisle.com",
     "AUTHOR_NAME": "胜屿",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAHI4Gt2NW4KsrEHl"
   },

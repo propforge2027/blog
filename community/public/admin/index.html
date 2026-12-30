@@ -1,53 +1,92 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>自留岛 · 评论管理</title>
-<style>
-  :root { color-scheme:light dark; font:16px/1.7 system-ui; }
-  body { max-width:760px; margin:40px auto; padding:0 18px; overflow-wrap:anywhere }
-  h1,h2 { font-family:serif; font-weight:500 }
-  article { padding:20px 0; border-top:1px solid #8886 }
-  button,select,textarea,input { font:inherit; padding:5px 12px; margin:4px 8px 4px 0 }
-  button,summary { cursor:pointer }
-  textarea { box-sizing:border-box; width:100%; min-height:96px }
-  p,blockquote { white-space:pre-wrap; margin:12px 0 }
-  blockquote { border-left:2px solid #8886; padding-left:14px }
-  table { width:100%; font-size:14px; text-align:right; margin-bottom:20px }
-  th:first-child,td:first-child { text-align:left }
-  #msg,#notice { color:light-dark(#9e391d,#ffac91) }
-  #login { max-width:350px; margin:14vh auto 0 }
-  #login input,#login button { box-sizing:border-box; width:100%; margin:6px 0; padding:10px 14px;
-    background:Canvas; color:CanvasText; border:1px solid #8889; border-radius:6px }
-  #login button { color:Canvas; background:CanvasText; border-color:transparent }
-  #login button:disabled { opacity:.6; cursor:wait }
-  #logout { float:right }
-  button:focus-visible,input:focus-visible { outline:2px solid light-dark(#aa4021,#f98b62); outline-offset:3px }
-</style>
-<section id="login" hidden>
-  <h1>评论管理</h1>
-  <form method="post" action="/admin/api/login">
-    <input type="hidden" name="username" autocomplete="username" value="admin">
-    <label for="password">管理员密码</label>
-    <input id="password" type="password" name="password" autocomplete="current-password" required>
-    <button type="submit">登录</button>
-  </form>
-  <div id="notice" role="status"></div>
-</section>
-<section id="dashboard" hidden>
-<button id="logout" type="button">退出登录</button>
-<h1>自留岛 · 评论管理</h1>
-<details><summary>近 30 天访问与阅读</summary><div id="stats"></div></details>
-<h2>留言与回复</h2>
-<select aria-label="审核状态" id="filter">
-  <option value="pending">待审核</option><option value="approved">已通过</option><option value="hidden">已隐藏</option>
-</select>
-<button id="refresh">刷新</button>
-<div id="msg" role="status"></div>
-<main></main>
-<button id="more" hidden>加载更多</button>
-</section>
-<noscript>请启用 JavaScript 后登录评论后台。</noscript>
-<script type="module" src="/admin/panel.js"></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>评论管理 · 自留岛</title>
+  <link rel="stylesheet" href="/admin/panel.css">
+  <script type="module" src="/admin/panel.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="island" viewBox="0 0 48 48">
+      <circle cx="31" cy="14" r="5" fill="currentColor" stroke="none"/>
+      <path d="M6 31c7-3 10-16 15-13s6 11 12 9c3-1 5 2 9 4M6 35q5 2 10 0t10 0 10 0l5-1M15 40q5-2 10 0t9 0"/>
+    </symbol>
+    <symbol id="inbox" viewBox="0 0 24 24"><path d="M3 13l3-9h12l3 9v6H3zM3 13h5l2 3h4l2-3h5"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M4 4v16h17M9 15v-5m5 5V4m5 11V8"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6m5-13 5 5-5 5m-6-5h11"/></symbol>
+    <symbol id="reload" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.7 6M20 4v6h-6"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6L8 16"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+    <symbol id="hide" viewBox="0 0 24 24"><path d="M3 3l18 18M9 5c5-1 9 1 13 7l-3 4m-3 2C10 21 5 17 2 12l3-4m5 2a3 3 0 0 0 4 4"/></symbol>
+    <symbol id="reply" viewBox="0 0 24 24"><path d="M10 5 3 11l7 6v-4q8 0 11 6-1-10-11-10z"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="M21 3 3 10l8 3 3 8 7-18ZM11 13 21 3"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </svg>
+
+  <main>
+    <div id="boot" role="status">正在检查登录状态…</div>
+    <section id="login" hidden>
+      <div class="brand"><svg aria-hidden="true"><use href="#island"/></svg>自留岛</div>
+      <h1>登录评论管理</h1>
+      <form method="post" action="/admin/api/login">
+        <input type="hidden" name="username" autocomplete="username" value="admin">
+        <label for="password">管理员密码</label>
+        <div class="pass">
+          <input id="password" type="password" name="password" autocomplete="current-password" required>
+          <button id="reveal" type="button" aria-label="显示密码" aria-pressed="false"><svg><use href="#eye"/></svg></button>
+        </div>
+        <button type="submit" class="primary">登录</button>
+      </form>
+      <div id="notice" role="status"></div>
+    </section>
+
+    <div id="dashboard" hidden>
+      <header>
+        <div class="bar">
+          <div class="brand"><svg aria-hidden="true"><use href="#island"/></svg>自留岛</div>
+          <nav aria-label="管理功能">
+            <button data-view="comments" aria-pressed="true"><svg><use href="#inbox"/></svg>评论管理</button>
+            <button data-view="stats" aria-pressed="false"><svg><use href="#chart"/></svg>访问统计</button>
+          </nav>
+          <button id="logout" aria-label="退出登录"><svg><use href="#exit"/></svg><span>退出登录</span></button>
+        </div>
+      </header>
+      <section class="workspace" aria-labelledby="title">
+        <div class="heading">
+          <h1 id="title">留言与回复</h1>
+          <button id="refresh" class="outline"><svg><use href="#reload"/></svg>刷新</button>
+        </div>
+        <div id="comments">
+          <div class="tools">
+            <div id="filter" role="group" aria-label="审核状态">
+              <button data-state="pending" aria-pressed="true">待审核<span id="pending-count"></span></button>
+              <button data-state="approved" aria-pressed="false">已通过</button>
+              <button data-state="hidden" aria-pressed="false">已隐藏</button>
+            </div>
+            <label class="search">
+              <svg aria-hidden="true"><use href="#search"/></svg>
+              <input id="query" type="search" placeholder="搜索已加载的昵称、内容或出处" aria-label="搜索已加载的昵称、内容或出处">
+            </label>
+          </div>
+          <div id="list"></div>
+          <div id="empty" class="empty" hidden>
+            <svg aria-hidden="true"><use href="#inbox"/></svg>
+            <h2></h2>
+            <button id="clear" class="outline" hidden>清空搜索</button>
+          </div>
+          <button id="more" class="outline" hidden>加载更多</button>
+        </div>
+        <div id="stats" hidden></div>
+        <div id="problem" role="alert" hidden><span></span><button class="outline" id="retry">重试</button></div>
+        <div id="loading" role="status" hidden>加载中…</div>
+      </section>
+      <div id="msg" role="status"></div>
+    </div>
+  </main>
+  <noscript>请启用 JavaScript 后登录评论后台。</noscript>
+</body>
 </html>

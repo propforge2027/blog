@@ -48,8 +48,25 @@ npx.cmd wrangler deploy
 | ADMIN_PASSWORD | 管理员密码，用 wrangler secret put 设置 |
 | TURNSTILE_SITE_KEY、TURNSTILE_SECRET | 站点公钥和服务端密钥，后者用 secret |
 | MAIL_FROM、RESEND_API_KEY | 可选，已验证发信地址和 Resend 密钥。两项都存在时展示订阅选项 |
+| ADMIN_EMAIL | 接收所有新留言和访客回复的私人邮箱。用 Worker secret 设置，与 AUTHOR_EMAIL 独立 |
 
 可在 wrangler.jsonc 顶层的 `vars` 配置非敏感变量。首次创建 Worker 后按上文设置管理员密码。上线前分别测试匿名访问后台被拒、真实访客提交、博主审批及回复、重复点赞、全站和文章计数。发信仅在直接回复公开后尝试，收件人取自勾选通知的父留言。邮箱的 SHA-256 标识用于等级统计与发言限频。博主使用博客标签页图标，访客使用其网址域名的 HTTPS `/favicon.ico` 或 `/favicon.png`，浏览器不发送来源页。未填网址或图标加载失败时显示昵称首字。地区来自请求的 country/city，设备由浏览器标识推断。
+
+## 留言邮件通知
+
+1. 在 Resend 的 Domains 中添加 `notify.myownisle.com`。在 Cloudflare 为该子域添加 Resend 给出的发信记录，检查 DKIM、SPF 均已验证。保留已有根域名收件记录。若使用其他发信子域，同步改 wrangler.jsonc 里的 `MAIL_FROM`。
+2. 在 Resend 的 API Keys 创建一把仅有 Sending access 的密钥，限制到已验证的发信域名。进入 community 目录，在 PowerShell 执行以下命令。分别在两次交互提示中输入接收审核提醒的邮箱和 Resend 密钥。
+
+```powershell
+npx.cmd wrangler secret put ADMIN_EMAIL
+npx.cmd wrangler secret put RESEND_API_KEY
+npx.cmd wrangler deploy
+```
+
+3. 访客提交留言或回复时，系统立即尝试通知博主。待审内容和访客邮箱仅留在服务端，提醒邮件包含留言编号和审核入口。博主发布回复、访客回复从待审核变为已通过时，共用同一条通知规则：仅当回复公开，且其直接父留言的访客勾选了「回复时邮件通知我」，才给该访客发信。相同邮箱自回、重复通过、隐藏后恢复、未勾选以及启用前没有订阅记录的留言均不触发回复通知。
+4. 用访客 A 的邮箱提交一条勾选通知的留言，检查博主收到待审提醒。通过后，用另一邮箱 B 回复 A，确认审核前 A 不会收到回复通知，审核通过后 A 收到一封。再在后台直接回复 A，检查 A 收到博主回复通知。邮件异步发送，出错时留言仍然保存。可通过 Worker 日志中的留言编号和 Resend 的 Emails 页面核对投递状态。
+
+模板位于 `src/mail-template.js`。通知提供中英双语 HTML 和纯文本版本，使用博客的 `/apple-touch-icon.png` 印章。回复邮件保留公开回复的原文，最多 160 个字符。审核提醒不摘录待审内容。
 
 ## 历史数据导入
 
